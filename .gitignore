@@ -1,0 +1,39 @@
+# ===== Python environment =====
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# ===== Secrets: NEVER commit =====
+.env
+.streamlit/secrets.toml
+
+# ===== Data: raw/processed datasets stay local =====
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# ===== Local databases =====
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+*.sqlite3
+
+# ===== Generated outputs =====
+reports/*
+!reports/.gitkeep
+
+# ===== Tools and caches =====
+.ipynb_checkpoints/
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+
+# ===== OS files =====
+Thumbs.db
+Desktop.ini
+.DS_Store
