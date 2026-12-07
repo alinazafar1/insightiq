@@ -4,22 +4,12 @@ import pandas as pd
 import streamlit as st
 
 from src.ingestion.loader import LoadedDataset
-from src.profiling.profiler import DatasetProfile, profile_dataset
-from src.profiling.quality_checks import QualityWarning, build_warnings, warnings_to_frame
-from src.profiling.quality_score import QualityScore, calculate_quality_score
+from src.profiling.profiler import DatasetProfile
+from src.profiling.quality_checks import QualityWarning, warnings_to_frame
+from src.profiling.quality_score import QualityScore
+from ui.shared import analyse, dataset_key
 
 SEVERITY_ICONS = {"high": "🔴 high", "medium": "🟠 medium", "low": "🟡 low"}
-
-
-@st.cache_data(show_spinner="Profiling dataset...")
-def analyse(cache_key: str, _df: pd.DataFrame) -> tuple[DatasetProfile, list[QualityWarning], QualityScore]:
-    """Profile once per dataset version.
-
-    The leading underscore in `_df` tells Streamlit not to hash the whole
-    DataFrame; `cache_key` (file hash + sheet + encoding) identifies it instead.
-    """
-    profile = profile_dataset(_df)
-    return profile, build_warnings(_df, profile), calculate_quality_score(profile)
 
 
 def render_score(score: QualityScore) -> None:
@@ -91,8 +81,7 @@ if dataset is None:
 
 meta = dataset.metadata
 st.caption(f"Dataset: **{meta.filename}**" + (f" · sheet **{meta.sheet_name}**" if meta.sheet_name else ""))
-cache_key = f"{meta.sha256}|{meta.sheet_name}|{meta.encoding}"
-profile, found, score = analyse(cache_key, dataset.df)
+profile, found, score = analyse(dataset_key(meta), dataset.df)
 
 render_score(score)
 render_overview(profile)

@@ -16,6 +16,7 @@ st.set_page_config(page_title="InsightIQ", page_icon="📊", layout="wide")
 pages = [
     st.Page("ui/workspace.py", title="Data Workspace", icon="📁", default=True),
     st.Page("ui/data_quality.py", title="Data Quality", icon="🩺"),
+    st.Page("ui/cleaning.py", title="Data Cleaning", icon="🧹"),
 ]
 
 with st.sidebar:
