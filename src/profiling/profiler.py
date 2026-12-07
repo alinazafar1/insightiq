@@ -12,6 +12,8 @@ from dataclasses import dataclass
 import pandas as pd
 from pandas.api import types as ptypes
 
+from src.profiling.type_inference import infer_semantics
+
 TOP_VALUES_COUNT = 5
 
 
@@ -29,6 +31,9 @@ class ColumnProfile:
     unique_pct: float  # share of NON-missing values that are distinct, 0-100
     top_values: list[tuple[str, int]]
     numeric_stats: dict[str, float | None] | None = None
+    semantic_type: str = "text"  # what the values mean (may differ from dtype)
+    stored_as_text: bool = False  # e.g. dates or numbers saved as text
+    role: str = "-"  # identifier, categorical or "-"
 
 
 @dataclass
@@ -50,6 +55,9 @@ class DatasetProfile:
             {
                 "column": c.name,
                 "kind": c.kind,
+                "semantic_type": c.semantic_type,
+                "stored_as_text": c.stored_as_text,
+                "role": c.role,
                 "dtype": c.dtype,
                 "missing": c.missing_count,
                 "missing_%": round(c.missing_pct, 2),
@@ -109,6 +117,8 @@ def profile_column(series: pd.Series) -> ColumnProfile:
 
     top = series.value_counts(dropna=True).head(TOP_VALUES_COUNT)
     top_values = [(str(value), int(count)) for value, count in top.items()]
+    unique_pct = _percent(unique, non_missing)
+    semantics = infer_semantics(series, kind, unique, unique_pct, non_missing)
 
     return ColumnProfile(
         name=str(series.name),
@@ -118,9 +128,12 @@ def profile_column(series: pd.Series) -> ColumnProfile:
         missing_count=missing,
         missing_pct=_percent(missing, n_rows),
         unique_count=unique,
-        unique_pct=_percent(unique, non_missing),
+        unique_pct=unique_pct,
         top_values=top_values,
         numeric_stats=_numeric_stats(series) if kind == "numeric" else None,
+        semantic_type=semantics.semantic_type,
+        stored_as_text=semantics.stored_as_text,
+        role=semantics.role,
     )
 
 
