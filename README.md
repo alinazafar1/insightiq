@@ -36,7 +36,7 @@ charset-normalizer · pytest
 ## 🚀 Run it locally (Windows)
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/insightiq.git
+git clone https://github.com/alinazafar1/insightiq.git
 cd insightiq
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
