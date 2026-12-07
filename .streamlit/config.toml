@@ -1,0 +1,14 @@
+[server]
+# Streamlit's own upload cap (MB). Our loader enforces config.MAX_UPLOAD_MB too.
+maxUploadSize = 50
+
+[browser]
+# Do not send anonymous usage statistics to Streamlit.
+gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#4F8BF9"
+backgroundColor = "#0B1426"
+secondaryBackgroundColor = "#13203A"
+textColor = "#E6EDF7"
