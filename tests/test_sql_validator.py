@@ -20,8 +20,12 @@ SAFE_QUERIES = [
     "SELECT order_status FROM orders UNION SELECT payment_type FROM order_payments",
     "SELECT order_id FROM orders WHERE order_id IN (SELECT order_id FROM order_items WHERE price > 100)",
     "SELECT ROUND(AVG(review_score), 2) FROM order_reviews",
+    # Regression: AND / OR / NOT / EXISTS were wrongly blocked as "functions".
+    "SELECT order_id FROM orders WHERE order_status = 'delivered' AND order_approved_at IS NOT NULL "
+    "OR NOT order_status IN ('canceled', 'unavailable')",
+    "SELECT order_id FROM orders o WHERE EXISTS (SELECT 1 FROM order_items i WHERE i.order_id = o.order_id "
+    "AND i.price BETWEEN 10 AND 100)",
 ]
-
 
 @pytest.mark.parametrize("sql", SAFE_QUERIES)
 def test_safe_queries_are_allowed(sql):

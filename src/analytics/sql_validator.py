@@ -36,6 +36,7 @@ ALLOWED_FUNCTIONS = frozenset({
     "Count", "Sum", "Avg", "Min", "Max", "Median", "Stddev", "CountIf", "PercentileCont",
     # numbers and logic
     "Round", "Abs", "Coalesce", "Nullif", "Greatest", "Least", "Case", "If", "Cast", "TryCast",
+    "Exists",
     # dates
     "CurrentDate", "DateDiff", "DateTrunc", "TimestampTrunc", "Extract", "Year", "Quarter",
     "Month", "Day", "DayOfWeek", "TimeToStr", "TimeToUnix",
@@ -99,8 +100,12 @@ def _check_tables(tree: exp.Expression, model: SemanticModel) -> set[str]:
 def _check_functions_and_clauses(tree: exp.Expression) -> None:
     if tree.find(exp.Into):
         raise UnsafeQueryError("SELECT ... INTO is not allowed.")
+    
     for func in tree.find_all(exp.Func):
+        if isinstance(func, exp.Connector):  # AND / OR are operators, not functions
+            continue
         name = type(func).__name__
+
         if name not in ALLOWED_FUNCTIONS:
             shown = func.name if isinstance(func, exp.Anonymous) else name
             raise UnsafeQueryError(f"Function '{shown}' is not allowed.")
