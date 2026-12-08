@@ -221,7 +221,7 @@ def _late_deliveries(p: Params) -> str:
     late = "CAST(o.order_delivered_customer_date AS DATE) > CAST(o.order_estimated_delivery_date AS DATE)"
     year = f" AND year(o.order_purchase_timestamp) = {int(p.year)}" if p.year else ""
     return (
-        f"SELECT COUNT(*) AS delivered_orders, COUNT_IF({late}) AS late_orders, "
+        f"SELECT COUNT(*) AS delivered_orders, CAST(COUNT_IF({late}) AS BIGINT) AS late_orders, "
         f"ROUND(100.0 * COUNT_IF({late}) / COUNT(*), 2) AS late_pct "
         f"FROM orders o WHERE o.order_delivered_customer_date IS NOT NULL{year}"
     )
@@ -245,7 +245,7 @@ def _repeat_customers(p: Params) -> str:
         "SELECT c.customer_unique_id, COUNT(DISTINCT o.order_id) AS order_count "
         "FROM orders o JOIN customers c ON c.customer_id = o.customer_id "
         f"{_order_filters(p)} GROUP BY 1) "
-        "SELECT COUNT(*) AS customers, COUNT_IF(order_count > 1) AS repeat_customers, "
+        "SELECT COUNT(*) AS customers, CAST(COUNT_IF(order_count > 1) AS BIGINT) AS repeat_customers, "
         "ROUND(100.0 * COUNT_IF(order_count > 1) / COUNT(*), 2) AS repeat_pct FROM per_person"
     )
 
