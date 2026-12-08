@@ -18,3 +18,9 @@ REPORTS_DIR = PROJECT_ROOT / "reports"
 MAX_UPLOAD_MB: int = int(os.getenv("INSIGHTIQ_MAX_UPLOAD_MB", "50"))
 ALLOWED_EXTENSIONS: frozenset[str] = frozenset({".csv", ".xlsx"})
 PREVIEW_ROWS: int = 10
+
+
+# ----- Analytics database (Day 3) -----
+OLIST_RAW_DIR = RAW_DATA_DIR / "olist"
+ANALYTICS_DB_PATH = PROCESSED_DATA_DIR / "olist.duckdb"
+
