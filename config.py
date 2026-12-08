@@ -28,3 +28,5 @@ ANALYTICS_DB_PATH = PROCESSED_DATA_DIR / "olist.duckdb"
 # ----- SQL safety limits (Day 3) -----
 SQL_MAX_ROWS: int = int(os.getenv("INSIGHTIQ_SQL_MAX_ROWS", "1000"))
 SQL_MAX_LENGTH: int = 5000  # characters
+SQL_TIMEOUT_SECONDS: float = float(os.getenv("INSIGHTIQ_SQL_TIMEOUT_SECONDS", "10"))
+SQL_MEMORY_LIMIT: str = "1GB"  # keeps one query from using all of an 8 GB laptop
