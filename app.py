@@ -14,6 +14,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 st.set_page_config(page_title="InsightIQ", page_icon="📊", layout="wide")
 
 pages = [
+    st.Page("ui/ai_analyst.py", title="AI Analyst", icon="🤖"),
     st.Page("ui/workspace.py", title="Data Workspace", icon="📁", default=True),
     st.Page("ui/data_quality.py", title="Data Quality", icon="🩺"),
     st.Page("ui/cleaning.py", title="Data Cleaning", icon="🧹"),
