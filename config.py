@@ -24,3 +24,7 @@ PREVIEW_ROWS: int = 10
 OLIST_RAW_DIR = RAW_DATA_DIR / "olist"
 ANALYTICS_DB_PATH = PROCESSED_DATA_DIR / "olist.duckdb"
 
+
+# ----- SQL safety limits (Day 3) -----
+SQL_MAX_ROWS: int = int(os.getenv("INSIGHTIQ_SQL_MAX_ROWS", "1000"))
+SQL_MAX_LENGTH: int = 5000  # characters
