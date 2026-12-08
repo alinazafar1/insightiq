@@ -3,9 +3,13 @@ pandas==3.1.2
 numpy==2.5.5
 openpyxl==3.1.5
 charset-normalizer==3.5.3
+pyarrow==26.0.1
 
 # ===== Analytics database =====
 duckdb==2.0.1
+
+# ===== SQL safety =====
+sqlglot==30.38.0
 
 # ===== Visualization and UI =====
 plotly==7.2.0
