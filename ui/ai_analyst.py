@@ -7,13 +7,14 @@ Everything runs locally; no AI service or API key is needed.
 from datetime import datetime
 
 import pandas as pd
-import plotly.express as px
 import streamlit as st
 
 import config
+from src.analytics.insights import Insight, generate_insights
 from src.analytics.nl_to_sql import EXAMPLE_QUESTIONS, NoMatch, SqlPlan, plan_question
 from src.analytics.query_runner import QueryExecutionError, QueryResult, run_query
 from src.analytics.sql_validator import UnsafeQueryError
+from ui.charts import build_chart
 
 HISTORY_LIMIT = 20
 
@@ -53,17 +54,19 @@ def remember(question: str, plan: SqlPlan, result: QueryResult) -> None:
     del history[HISTORY_LIMIT:]
 
 
-def render_chart(plan: SqlPlan, df: pd.DataFrame) -> None:
-    hint = plan.chart
-    if hint.kind == "table" or hint.x not in df.columns or hint.y not in df.columns or len(df) < 2:
-        return
-    if hint.kind == "line":
-        fig = px.line(df, x=hint.x, y=hint.y, markers=True, template="plotly_dark")
-    else:
-        fig = px.bar(df, x=hint.x, y=hint.y, template="plotly_dark")
-        fig.update_xaxes(type="category")
-    fig.update_layout(title=plan.title, margin=dict(l=10, r=10, t=50, b=10), height=380)
-    st.plotly_chart(fig, width="stretch")
+INSIGHT_ICONS = {"trend": "📈", "ranking": "🏆", "distribution": "📊"}
+
+
+def render_insights(insights: list[Insight]) -> None:
+    findings = [i for i in insights if i.kind != "caution"]
+    cautions = [i for i in insights if i.kind == "caution"]
+    if findings:
+        with st.container(border=True):
+            st.markdown("**Key findings** (calculated from the result below)")
+            for insight in findings:
+                st.markdown(f"{INSIGHT_ICONS.get(insight.kind, '•')} {insight.text}")
+    for caution in cautions:
+        st.warning(caution.text, icon="⚠️")
 
 
 def render_answer(plan: SqlPlan, result: QueryResult) -> None:
@@ -80,7 +83,11 @@ def render_answer(plan: SqlPlan, result: QueryResult) -> None:
         for column, (name, value) in zip(st.columns(len(df.columns)), df.iloc[0].items()):
             column.metric(name.replace("_", " ").title(), format_number(value))
     else:
-        render_chart(plan, df)
+        figure = build_chart(plan.chart, df, plan.title)
+        if figure is not None:
+            st.plotly_chart(figure, width="stretch")
+    render_insights(generate_insights(plan, df))
+    if len(df) > 1 or len(df.columns) > 4:
         st.dataframe(df, hide_index=True, width="stretch")
 
     if result.truncated:
