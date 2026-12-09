@@ -18,3 +18,4 @@ streamlit==1.68.0
 # ===== Development and testing =====
 ipykernel==7.4.0
 pytest==9.2.0
+python-dotenv==1.2.4
