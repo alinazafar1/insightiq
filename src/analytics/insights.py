@@ -60,7 +60,8 @@ def trend_insights(df: pd.DataFrame, x: str, y: str, grain: str = "month") -> li
     left_out = []
     # Trim incomplete periods from both ends (e.g. the first weeks of a new shop,
     # or a month where data collection stopped). Keep at least 3 periods.
-    while len(data) > 3 and typical > 0:
+        # or a month where data collection stopped). Keep at least 2 periods to compare.
+    while len(data) > 2 and typical > 0:
         if data[y].iloc[0] < PARTIAL_PERIOD_RATIO * typical:
             left_out.append(data.iloc[0])
             data = data.iloc[1:]
@@ -90,6 +91,11 @@ def trend_insights(df: pd.DataFrame, x: str, y: str, grain: str = "month") -> li
             "caution",
             f"Left out of the comparison because they are far below the typical {_fmt(typical)} "
             f"and are probably incomplete data: {periods}.",
+        ))
+    if grain == "year":
+        found.append(Insight(
+            "caution",
+            "Yearly totals depend on how much of each year the data covers; a partly covered year looks smaller.",
         ))
     return found
 
