@@ -1,7 +1,8 @@
 """AI Analyst page: ask a business question in plain English, get a checked answer.
 
-Flow: question -> plan_question() -> run_query() (validates first) -> table + chart.
-Everything runs locally; no AI service or API key is needed.
+Flow: question -> answer_question() (rules first, optional AI model second)
+-> run_query() (validates first) -> chart, findings, table.
+Works fully offline; an AI model is only used if one is set up in .env.
 """
 
 from datetime import datetime
@@ -11,10 +12,13 @@ import streamlit as st
 
 import config
 from src.analytics.insights import Insight, generate_insights
-from src.analytics.nl_to_sql import EXAMPLE_QUESTIONS, NoMatch, SqlPlan, plan_question
+from src.analytics.llm_sql import Answer, answer_question
+from src.analytics.nl_to_sql import EXAMPLE_QUESTIONS, NoMatch, SqlPlan
 from src.analytics.query_runner import QueryExecutionError, QueryResult, run_query
 from src.analytics.sql_validator import UnsafeQueryError
+from src.llm.provider import LLMProvider, get_provider
 from ui.charts import build_chart
+from ui.safe_text import plain
 
 HISTORY_LIMIT = 20
 
@@ -26,6 +30,20 @@ def cached_run(sql: str, db_version: float) -> QueryResult:
     `db_version` (the file's modified time) makes the cache refresh after a rebuild.
     """
     return run_query(sql)
+
+
+@st.cache_data(show_spinner="Thinking...", ttl=3600, max_entries=200)
+def cached_answer(question: str, ai_settings: str, _provider: LLMProvider | None, ai_off_reason: str) -> Answer:
+    """Ask once per question: Streamlit re-runs the page on every click, and each
+    AI call costs time and free-tier quota. `_provider` (leading underscore) is not
+    part of the cache key; `ai_settings` is, so changing the model asks again."""
+    return answer_question(question, _provider, ai_off_reason)
+
+
+SOURCE_LABELS = {
+    "rules": "📏 Answered by: built-in rules (hand-written, tested SQL)",
+    "llm": "🤖 Answered by: AI model (SQL checked by the validator)",
+}
 
 
 def use_example() -> None:
@@ -40,7 +58,7 @@ def format_number(value) -> str:
     return str(value)
 
 
-def remember(question: str, plan: SqlPlan, result: QueryResult) -> None:
+def remember(question: str, plan: SqlPlan, result: QueryResult, source: str) -> None:
     history = st.session_state.setdefault("analysis_history", [])
     if history and history[0]["question"] == question:
         return  # the page re-ran (e.g. a button click); not a new question
@@ -48,6 +66,7 @@ def remember(question: str, plan: SqlPlan, result: QueryResult) -> None:
         "time": datetime.now().strftime("%H:%M:%S"),
         "question": question,
         "understood_as": plan.title,
+        "answered_by": source,
         "rows": len(result.df),
         "sql": result.sql,
     })
@@ -64,16 +83,16 @@ def render_insights(insights: list[Insight]) -> None:
         with st.container(border=True):
             st.markdown("**Key findings** (calculated from the result below)")
             for insight in findings:
-                st.markdown(f"{INSIGHT_ICONS.get(insight.kind, '•')} {insight.text}")
+                st.markdown(f"{INSIGHT_ICONS.get(insight.kind, '•')} {plain(insight.text)}")
     for caution in cautions:
-        st.warning(caution.text, icon="⚠️")
+        st.warning(plain(caution.text), icon="⚠️")
 
 
-def render_answer(plan: SqlPlan, result: QueryResult) -> None:
-    st.subheader(f"Understood as: {plan.title}")
-    st.caption(f"How: {plan.explanation}")
+def render_answer(plan: SqlPlan, result: QueryResult, source: str) -> None:
+    st.subheader(f"Understood as: {plain(plan.title)}")
+    st.caption(f"{SOURCE_LABELS[source]} · How: {plain(plan.explanation)}")
     if plan.assumptions:
-        st.info("**Assumptions**\n\n" + "\n".join(f"- {a}" for a in plan.assumptions))
+        st.info("**Assumptions**\n\n" + "\n".join(f"- {plain(a)}" for a in plan.assumptions))
 
     df = result.df
     if df.empty:
@@ -116,8 +135,13 @@ def render_custom_sql() -> None:
 st.title("🤖 AI Analyst")
 st.caption(
     "Ask a business question about the Olist e-commerce data. Answers come from checked, "
-    "read-only SQL, and every assumption is shown. Runs fully offline; no API key needed."
+    "read-only SQL, and every assumption is shown. Works without an API key."
 )
+provider, ai_status = get_provider()
+if ai_status.enabled:
+    st.caption(f"🤖 AI model on: {ai_status.reason} Used only for questions the built-in rules can't answer.")
+else:
+    st.caption("📏 AI model off: built-in rules only. To add one, see .env.example.")
 
 if not config.ANALYTICS_DB_PATH.is_file():
     st.warning("The analytics database has not been built yet. Run this once in the terminal:")
@@ -128,9 +152,13 @@ st.pills("Try an example", EXAMPLE_QUESTIONS, key="example_choice", on_change=us
 question = st.text_input("Your question", key="question", placeholder="e.g. Which states have the most customers?")
 
 if question.strip():
-    plan = plan_question(question)
+    ai_settings = f"{config.LLM_BASE_URL}|{config.LLM_MODEL}" if ai_status.enabled else "off"
+    answer = cached_answer(question, ai_settings, provider, ai_status.reason)
+    plan = answer.plan
     if isinstance(plan, NoMatch):
-        st.warning(plan.message)
+        st.warning(plain(plan.message))
+        if answer.note and ai_status.enabled:
+            st.caption(f"Why the AI model did not answer: {plain(answer.note)}")
         st.markdown("\n".join(f"- {example}" for example in plan.suggestions))
     else:
         try:
@@ -138,8 +166,8 @@ if question.strip():
         except (UnsafeQueryError, QueryExecutionError) as problem:
             st.error(f"Could not answer: {problem}")
         else:
-            render_answer(plan, result)
-            remember(question, plan, result)
+            render_answer(plan, result, answer.source)
+            remember(question, plan, result, answer.source)
 
 render_custom_sql()
 
