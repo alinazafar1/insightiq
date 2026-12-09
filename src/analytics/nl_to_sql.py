@@ -275,9 +275,9 @@ INTENTS: tuple[Intent, ...] = (
         optional=(r"revenue|sales|top|best|sell",), chart=lambda p: ChartHint("bar", "category", "revenue"),
     ),
     Intent(
-        "top_sellers", "Top sellers by revenue", (r"seller|vendor|merchant",), _top_sellers,
-        "Adds up item prices per seller.", (REVENUE_ASSUMPTION,),
-        optional=(r"revenue|sales|top|best",), chart=lambda p: ChartHint("bar", "seller_id", "revenue"),
+        "top_sellers", "Top sellers by revenue", (r"seller|vendor|merchant", r"revenue|sales|top|best|biggest|earn"),
+        _top_sellers, "Adds up item prices per seller.", (REVENUE_ASSUMPTION,),
+        chart=lambda p: ChartHint("bar", "seller_id", "revenue"), 
     ),
     Intent(
         "customers_by_state", "Customers by state", (r"customer|buyer|client|people", r"\bstates?\b|\bregions?\b|\bwhere\b"),
