@@ -1,0 +1,106 @@
+"""Headline numbers (KPIs) for the Overview dashboard.
+
+Each KPI is one small, readable SQL query that goes through the same validator
+and read-only runner as everything else. Definitions match the AI Analyst
+(tests check this), so the same number never shows two different values.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import config
+from src.analytics.nl_to_sql import DATA_YEARS, EXCLUDED_STATUSES
+from src.analytics.query_runner import run_query
+
+
+@dataclass(frozen=True)
+class Kpi:
+    key: str
+    label: str
+    value: float | None  # None when there is no data (e.g. no reviews that year)
+    kind: str  # "money", "count", "percent" or "score": tells the page how to format it
+    definition: str  # shown as help text, so nobody has to guess what was counted
+
+
+def _year_filter(year: int | None, alias: str = "o", first: bool = True) -> str:
+    if year is None:
+        return ""
+    if year not in DATA_YEARS:  # only known years ever reach the SQL
+        raise ValueError(f"Year must be one of {sorted(DATA_YEARS)}.")
+    return f"{'WHERE' if first else 'AND'} year({alias}.order_purchase_timestamp) = {int(year)}"
+
+
+def kpi_queries(year: int | None = None) -> dict[str, str]:
+    """One SQL query per KPI. Each returns a single value."""
+    real_sales = f"WHERE o.order_status NOT IN {EXCLUDED_STATUSES} {_year_filter(year, first=False)}"
+    late = "CAST(o.order_delivered_customer_date AS DATE) > CAST(o.order_estimated_delivery_date AS DATE)"
+    return {
+        "revenue": (
+            "SELECT ROUND(SUM(i.price), 2) FROM order_items i "
+            f"JOIN orders o ON o.order_id = i.order_id {real_sales}"
+        ),
+        "orders": f"SELECT COUNT(*) FROM orders o {_year_filter(year)}",
+        "customers": (
+            "SELECT COUNT(DISTINCT c.customer_unique_id) FROM orders o "
+            f"JOIN customers c ON c.customer_id = o.customer_id {_year_filter(year)}"
+        ),
+        "average_order_value": (
+            "WITH order_totals AS (SELECT i.order_id, SUM(i.price + i.freight_value) AS order_value "
+            f"FROM order_items i JOIN orders o ON o.order_id = i.order_id {real_sales} GROUP BY i.order_id) "
+            "SELECT ROUND(AVG(order_value), 2) FROM order_totals"
+        ),
+        "late_delivery_pct": (
+            f"SELECT ROUND(100.0 * COUNT_IF({late}) / COUNT(*), 2) FROM orders o "
+            f"WHERE o.order_delivered_customer_date IS NOT NULL {_year_filter(year, first=False)}"
+        ),
+        "average_review_score": (
+            "SELECT ROUND(AVG(r.review_score), 2) FROM order_reviews r "
+            f"JOIN orders o ON o.order_id = r.order_id {_year_filter(year)}"
+        ),
+    }
+
+
+KPI_INFO = {
+    # key: (label, kind, definition)
+    "revenue": ("Revenue", "money",
+                "Sum of item prices (excluding freight); canceled and unavailable orders are excluded."),
+    "orders": ("Orders", "count", "All orders placed, in any status."),
+    "customers": ("Customers", "count", "Distinct real customers (customer_unique_id) who placed an order."),
+    "average_order_value": ("Average order value", "money",
+                            "Items plus freight per order, averaged over real sales (not canceled or unavailable)."),
+    "late_delivery_pct": ("Late deliveries", "percent",
+                          "Share of delivered orders that arrived after the promised date."),
+    "average_review_score": ("Average review score", "score", "Average of 1 to 5 star reviews."),
+}
+
+
+def calculate_kpis(year: int | None = None, db_path: Path = config.ANALYTICS_DB_PATH) -> list[Kpi]:
+    kpis = []
+    for key, sql in kpi_queries(year).items():
+        value = run_query(sql, db_path=db_path).df.iloc[0, 0]
+        label, kind, definition = KPI_INFO[key]
+        kpis.append(Kpi(key, label, None if value is None or value != value else float(value), kind, definition))
+    return kpis
+
+
+def format_kpi(kpi: Kpi) -> str:
+    if kpi.value is None:
+        return "No data"
+    if kpi.kind == "money":
+        return f"{kpi.value:,.2f}"
+    if kpi.kind == "percent":
+        return f"{kpi.value:.1f}%"
+    if kpi.kind == "score":
+        return f"{kpi.value:.2f} / 5"
+    return f"{kpi.value:,.0f}"
+
+
+if __name__ == "__main__":
+    import sys
+
+    chosen = int(sys.argv[1]) if len(sys.argv) > 1 else None
+    print(f"KPIs for {chosen or 'all years'}:")
+    for k in calculate_kpis(chosen):
+        print(f"  {k.label:<22} {format_kpi(k)}")
