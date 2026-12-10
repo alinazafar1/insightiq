@@ -82,14 +82,15 @@ repository; download it from Kaggle and extract it to `data/raw/olist/`.
 - CSV columns load as text (e.g. dates); type conversion is planned for the cleaning module.
 - Files over the size limit are rejected, but the message is only visible on hover (UX fix planned).
 
-## Current status (Day 4 of 7)
+## Current status (Day 5 of 7)
 
 Working now:
 - **Data Workspace / Quality / Cleaning:** upload CSV or Excel, profile it, see quality issues, clean it with a logged, reversible plan, export the result.
 - **Analytics database:** the Olist e-commerce CSVs are loaded into a local, read-only DuckDB file.
 - **AI Analyst:** ask a business question in plain English. Built-in rules answer 13 question types with hand-written, tested SQL; results show a chart, key findings, cautions, assumptions and the exact SQL that ran.
 - **Optional AI model:** if one is set up in `.env`, it writes SQL only for questions the rules can't answer. That SQL goes through the same validator. The app works fully without it.
-- **Tests:** 206 automated tests (`pytest`), including attack cases for the SQL validator and a fake AI model that returns broken and hostile replies.
+- **Predictive Analytics:** a 3-month revenue forecast chosen by backtesting against a simple baseline (with an error-based range), and a late-delivery risk model tested on newer orders than it learned from, explained in plain language with its limits.
+- **Tests:** 232 automated tests (`pytest`), including attack cases for the SQL validator, a fake AI model that returns broken and hostile replies, and ML tests on data with a known answer (real signal vs pure chance).
 
 Safety design (defense in depth): SQL validator (one SELECT only, allow-listed tables and columns, allow-listed functions), read-only database, no file or network access from SQL, locked settings, timeout and memory limit, row limit. AI-written text is shown as plain text (no links or images). The AI model never sees data rows; every number comes from the database.
 
@@ -106,3 +107,6 @@ Safety design (defense in depth): SQL validator (one SELECT only, allow-listed t
 - Incomplete months are detected with a simple threshold (below 10% of the typical value); a partly covered last year is not detected.
 - The geolocation table and free-text review comments are excluded on purpose.
 - This is a portfolio project, not a production system: there is no login, no multi-user support and no monitoring yet.
+- Forecasting uses 20 months of history: yearly patterns such as the November peak are not modelled, and on this data the simple baseline beat the other methods.
+- The late-delivery model ranks risk; most flagged orders still arrive on time, and the late rate changed between the training and test periods.
+- Model weights show what the model relies on, not what causes delays.
