@@ -96,9 +96,11 @@ def forecast_revenue(monthly: MonthlySeries, horizon: int = HORIZON) -> Forecast
         })
     scores = pd.DataFrame(rows).sort_values("average_error").reset_index(drop=True)
 
-    chosen = scores.iloc[0]["model"]
+    best = scores.iloc[0]
     baseline_error = scores.set_index("model").loc[BASELINE, "average_error"]
-    beats_baseline = chosen != BASELINE and scores.iloc[0]["average_error"] < baseline_error
+    # A model must be strictly better than the baseline; on a tie the simple one wins.
+    beats_baseline = best["model"] != BASELINE and best["average_error"] < baseline_error
+    chosen = best["model"] if beats_baseline else BASELINE
 
     point = MODELS[chosen](series, horizon)
     e = errors[chosen]
