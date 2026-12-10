@@ -19,3 +19,6 @@ streamlit==1.68.0
 ipykernel==7.4.0
 pytest==9.2.0
 python-dotenv==1.2.4
+# ===== Machine learning (Day 5) =====
+scikit-learn==1.10.0
+statsmodels==0.15.0
