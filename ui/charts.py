@@ -67,3 +67,40 @@ def build_chart(hint: ChartHint, df: pd.DataFrame, title: str) -> go.Figure | No
         height = 380
     fig.update_traces(marker_color=PRIMARY)
     return _style(fig, title, height)
+
+RANGE_FILL = "rgba(79, 139, 249, 0.18)"
+HISTORY = "#9FB3C8"
+RISK_UP = "#F2994A"  # more risk
+RISK_DOWN = "#4F8BF9"  # less risk
+
+
+def forecast_chart(history: pd.Series, forecast: pd.DataFrame, title: str) -> go.Figure:
+    """Past months as a solid line, the forecast dashed, and its range as a shaded band."""
+    fig = go.Figure()
+    band_x = list(forecast["month"]) + list(forecast["month"][::-1])
+    band_y = list(forecast["high"]) + list(forecast["low"][::-1])
+    fig.add_trace(go.Scatter(x=band_x, y=band_y, fill="toself", fillcolor=RANGE_FILL, line=dict(width=0),
+                             hoverinfo="skip", name="Likely range (80%)"))
+    fig.add_trace(go.Scatter(x=history.index, y=history.values, mode="lines+markers", name="Actual",
+                             line=dict(color=HISTORY), hovertemplate="%{x|%b %Y}<br>%{y:,.2f}<extra>Actual</extra>"))
+    # Start the dashed line at the last real month so the two lines connect.
+    fx = [history.index[-1], *forecast["month"]]
+    fy = [history.iloc[-1], *forecast["forecast"]]
+    fig.add_trace(go.Scatter(x=fx, y=fy, mode="lines+markers", name="Forecast",
+                             line=dict(color=PRIMARY, dash="dash"),
+                             hovertemplate="%{x|%b %Y}<br>%{y:,.2f}<extra>Forecast</extra>"))
+    fig.update_yaxes(title="Revenue", rangemode="tozero")
+    fig = _style(fig, title, 440)
+    # Legend below the chart, so it never covers the title.
+    fig.update_layout(legend=dict(orientation="h", yanchor="top", y=-0.12, x=0), margin=dict(b=40))
+    return fig
+
+
+def signals_chart(signals: pd.DataFrame, title: str) -> go.Figure:
+    """Model weights as horizontal bars: orange = more risk, blue = less risk."""
+    data = signals.assign(abs_weight=signals["weight"].abs()).sort_values("abs_weight")
+    colors = [RISK_UP if w > 0 else RISK_DOWN for w in data["weight"]]
+    fig = go.Figure(go.Bar(x=data["weight"], y=data["feature"], orientation="h", marker_color=colors,
+                           hovertemplate="%{y}<br>weight %{x:.2f}<extra></extra>"))
+    fig.update_xaxes(title="Weight (right = more risk, left = less risk)", zeroline=True, zerolinecolor=TEXT)
+    return _style(fig, title, max(320, 34 * len(data) + 90))
