@@ -361,19 +361,32 @@ def plan_question(question: str) -> SqlPlan | NoMatch:
             EXAMPLE_QUESTIONS,
         )
 
-    params = extract_params(question)
-    assumptions = list(best.assumptions)
+    return _build_plan(best, extract_params(question))
+
+
+def _build_plan(intent: Intent, params: Params) -> SqlPlan:
+    assumptions = list(intent.assumptions)
     if params.year is not None:
         assumptions.append(f"Only orders purchased in {params.year}.")
     return SqlPlan(
-        intent=best.name,
-        title=best.title,
-        sql=best.build_sql(params),
-        explanation=best.explanation,
+        intent=intent.name,
+        title=intent.title,
+        sql=intent.build_sql(params),
+        explanation=intent.explanation,
         assumptions=tuple(assumptions),
-        chart=best.chart(params),
+        chart=intent.chart(params),
         params=params,
     )
+
+
+def plan_for(intent_name: str, params: Params = Params()) -> SqlPlan:
+    """Build a plan for a known intent directly (used by the dashboard, no question text needed)."""
+    intent = next((i for i in INTENTS if i.name == intent_name), None)
+    if intent is None:
+        raise ValueError(f"Unknown intent: {intent_name}")
+    if params.year is not None and params.year not in DATA_YEARS:
+        raise ValueError(f"Year must be one of {sorted(DATA_YEARS)}.")
+    return _build_plan(intent, params)
 
 
 if __name__ == "__main__":

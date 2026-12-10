@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import config
-from src.analytics.nl_to_sql import DATA_YEARS, EXCLUDED_STATUSES
+from src.analytics.nl_to_sql import DATA_YEARS, EXCLUDED_STATUSES, Params, SqlPlan, plan_for
 from src.analytics.query_runner import run_query
 
 
@@ -83,6 +83,31 @@ def calculate_kpis(year: int | None = None, db_path: Path = config.ANALYTICS_DB_
         label, kind, definition = KPI_INFO[key]
         kpis.append(Kpi(key, label, None if value is None or value != value else float(value), kind, definition))
     return kpis
+
+
+@dataclass(frozen=True)
+class Coverage:
+    first_month: str | None  # e.g. "Jan 2018"; None when there are no orders
+    last_month: str | None
+    months_with_orders: int
+
+
+def data_coverage(year: int | None = None, db_path: Path = config.ANALYTICS_DB_PATH) -> Coverage:
+    """Which months the data really covers, so a partly covered year is never mistaken for a full one."""
+    month = "date_trunc('month', o.order_purchase_timestamp)"
+    sql = f"SELECT MIN({month}), MAX({month}), COUNT(DISTINCT {month}) FROM orders o {_year_filter(year)}"
+    first, last, months = run_query(sql, db_path=db_path).df.iloc[0]
+    if not months:
+        return Coverage(None, None, 0)
+    return Coverage(f"{first:%b %Y}", f"{last:%b %Y}", int(months))
+
+
+DASHBOARD_CHARTS = ("revenue_over_time", "top_categories", "customers_by_state", "payment_types")
+
+
+def dashboard_plans(year: int | None = None) -> list[SqlPlan]:
+    """The Overview charts, built from the same checked plans the AI Analyst uses."""
+    return [plan_for(name, Params(year=year)) for name in DASHBOARD_CHARTS]
 
 
 def format_kpi(kpi: Kpi) -> str:
