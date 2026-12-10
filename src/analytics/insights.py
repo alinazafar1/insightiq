@@ -51,16 +51,15 @@ def is_additive(column: str) -> bool:
     return not column.startswith(NON_ADDITIVE_PREFIXES)
 
 
-def trend_insights(df: pd.DataFrame, x: str, y: str, grain: str = "month") -> list[Insight]:
-    data = df[[x, y]].dropna().sort_values(x).reset_index(drop=True)
-    if len(data) < 3:
-        return []
+def trim_partial_periods(data: pd.DataFrame, y: str) -> tuple[pd.DataFrame, list[pd.Series]]:
+    """Remove probably-incomplete periods from both ends of a time series.
 
+    A first or last period far below the typical value (e.g. the first weeks of a
+    new shop, or a month where data collection stopped) is left out. Data must be
+    sorted by time. Keeps at least 2 periods. Returns (kept rows, left-out rows).
+    """
     typical = data[y].median()
     left_out = []
-    # Trim incomplete periods from both ends (e.g. the first weeks of a new shop,
-    # or a month where data collection stopped). Keep at least 3 periods.
-        # or a month where data collection stopped). Keep at least 2 periods to compare.
     while len(data) > 2 and typical > 0:
         if data[y].iloc[0] < PARTIAL_PERIOD_RATIO * typical:
             left_out.append(data.iloc[0])
@@ -70,6 +69,16 @@ def trend_insights(df: pd.DataFrame, x: str, y: str, grain: str = "month") -> li
             data = data.iloc[:-1]
         else:
             break
+    return data, left_out
+
+
+def trend_insights(df: pd.DataFrame, x: str, y: str, grain: str = "month") -> list[Insight]:
+    data = df[[x, y]].dropna().sort_values(x).reset_index(drop=True)
+    if len(data) < 3:
+        return []
+
+    typical = data[y].median()
+    data, left_out = trim_partial_periods(data, y)
 
     found = []
     first, last = data.iloc[0], data.iloc[-1]
