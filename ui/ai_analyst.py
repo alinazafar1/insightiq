@@ -11,6 +11,7 @@ import pandas as pd
 import streamlit as st
 
 import config
+from src.analytics.history import save_entry
 from src.analytics.insights import Insight, generate_insights
 from src.analytics.llm_sql import Answer, answer_question
 from src.analytics.nl_to_sql import EXAMPLE_QUESTIONS, NoMatch, SqlPlan
@@ -71,6 +72,9 @@ def remember(question: str, plan: SqlPlan, result: QueryResult, source: str) -> 
         "sql": result.sql,
     })
     del history[HISTORY_LIMIT:]
+    save_entry(question, plan.title, source, len(result.df), result.sql)
+
+
 
 
 INSIGHT_ICONS = {"trend": "📈", "ranking": "🏆", "distribution": "📊"}
