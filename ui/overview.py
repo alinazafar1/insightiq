@@ -12,6 +12,7 @@ from src.analytics.insights import generate_insights
 from src.analytics.kpis import Coverage, Kpi, calculate_kpis, dashboard_plans, data_coverage, format_kpi
 from src.analytics.nl_to_sql import SqlPlan
 from src.analytics.query_runner import run_query
+from src.analytics.report import build_overview_report, report_file_name
 from ui.charts import build_chart
 from ui.safe_text import plain
 
@@ -90,3 +91,14 @@ with right:
     render_chart(plans[2], version)
 
 st.page_link("ui/ai_analyst.py", label="Ask a follow-up question on the AI Analyst page", icon="🤖")
+
+st.divider()
+st.download_button(
+    "Download this overview as a report",
+    data=lambda: build_overview_report(year),  # built only when the button is clicked
+    file_name=report_file_name(year),
+    mime="text/markdown",
+    icon="⬇️",
+    on_click="ignore",
+    help="A Markdown file with the KPIs and their definitions, the chart data and the SQL behind every number.",
+)
