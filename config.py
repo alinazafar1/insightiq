@@ -46,3 +46,7 @@ LLM_BASE_URL: str = os.getenv("INSIGHTIQ_LLM_BASE_URL", "").strip().rstrip("/")
 LLM_MODEL: str = os.getenv("INSIGHTIQ_LLM_MODEL", "").strip()
 LLM_API_KEY: str = os.getenv("INSIGHTIQ_LLM_API_KEY", "").strip()
 LLM_TIMEOUT_SECONDS: float = float(os.getenv("INSIGHTIQ_LLM_TIMEOUT_SECONDS", "20"))
+
+# ----- Public online demo (Day 7) -----
+# true on a shared server: each visitor then gets a private, temporary Analysis History.
+PUBLIC_DEMO: bool = os.getenv("INSIGHTIQ_PUBLIC_DEMO", "false").strip().lower() == "true"

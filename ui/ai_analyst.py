@@ -19,6 +19,7 @@ from src.analytics.query_runner import QueryExecutionError, QueryResult, run_que
 from src.analytics.sql_validator import UnsafeQueryError
 from src.llm.provider import LLMProvider, get_provider
 from ui.charts import build_chart
+from ui.history_store import history_db_path
 from ui.safe_text import plain
 
 HISTORY_LIMIT = 20
@@ -75,7 +76,7 @@ def remember(question: str, plan: SqlPlan, result: QueryResult, source: str) -> 
         },
     )
     del history[HISTORY_LIMIT:]
-    save_entry(question, plan.title, source, len(result.df), result.sql)
+    save_entry(question, plan.title, source, len(result.df), result.sql, db_path=history_db_path())
 
 
 INSIGHT_ICONS = {"trend": "📈", "ranking": "🏆", "distribution": "📊"}

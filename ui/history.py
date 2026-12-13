@@ -11,6 +11,7 @@ import config
 from src.analytics.history import MAX_ENTRIES, clear_history, load_history
 from src.analytics.query_runner import QueryExecutionError, run_query
 from src.analytics.sql_validator import UnsafeQueryError
+from ui.history_store import history_db_path
 from ui.safe_text import plain
 
 SOURCE_NAMES = {"rules": "Built-in rules", "llm": "AI model"}
@@ -18,11 +19,15 @@ FILTERS = ["All", *SOURCE_NAMES.values()]
 
 st.title("🕘 Analysis History")
 st.caption(
-    f"The last {MAX_ENTRIES} questions answered on the AI Analyst page. They are saved only on this "
-    "computer (data/processed/history.sqlite) and are never sent anywhere."
+    f"The last {MAX_ENTRIES} questions answered on the AI Analyst page. "
+    + (
+        "On this online demo they are kept only for your own browser session and other visitors cannot see them."
+        if config.PUBLIC_DEMO
+        else "They are saved only on this computer (data/processed/history.sqlite) and are never sent anywhere."
+    )
 )
 
-entries = load_history()
+entries = load_history(db_path=history_db_path())
 if not entries:
     st.info("No questions yet. Ask one on the AI Analyst page and it will appear here.")
     st.page_link("ui/ai_analyst.py", label="Go to the AI Analyst page", icon="🤖")
@@ -70,5 +75,5 @@ with st.expander("Clear history"):
     st.write("This deletes every saved question on this computer. It cannot be undone.")
     sure = st.checkbox("Yes, I want to delete the whole history")
     if st.button("Delete history", type="primary", disabled=not sure):
-        clear_history()
+        clear_history(history_db_path())
         st.rerun()
