@@ -110,6 +110,22 @@ def data_coverage(year: int | None = None, db_path: Path = config.ANALYTICS_DB_P
     return Coverage(f"{first:%b %Y}", f"{last:%b %Y}", int(months))
 
 
+def partial_year_note(year: int | None, db_path: Path = config.ANALYTICS_DB_PATH) -> str | None:
+    """A warning when a year has orders in fewer than 12 months, or None when no warning is needed."""
+    if year is None:
+        return None
+    coverage = data_coverage(year, db_path=db_path)
+    if coverage.months_with_orders == 0 or coverage.months_with_orders >= 12:
+        return None
+    months = coverage.months_with_orders
+    unit = "month" if months == 1 else "months"
+    return (
+        f"{year} is only partly covered: the data has orders in {months} {unit} "
+        f"({coverage.first_month} to {coverage.last_month}), so its totals are not a full year. "
+        "Compare it with other years with care."
+    )
+
+
 DASHBOARD_CHARTS = ("revenue_over_time", "top_categories", "customers_by_state", "payment_types")
 
 

@@ -13,8 +13,9 @@ import streamlit as st
 import config
 from src.analytics.history import save_entry
 from src.analytics.insights import Insight, generate_insights
+from src.analytics.kpis import partial_year_note
 from src.analytics.llm_sql import Answer, answer_question
-from src.analytics.nl_to_sql import EXAMPLE_QUESTIONS, NoMatch, SqlPlan
+from src.analytics.nl_to_sql import EXAMPLE_QUESTIONS, NoMatch, SqlPlan, extract_params
 from src.analytics.query_runner import QueryExecutionError, QueryResult, run_query
 from src.analytics.sql_validator import UnsafeQueryError
 from src.llm.provider import LLMProvider, get_provider
@@ -174,6 +175,10 @@ if question.strip():
         except (UnsafeQueryError, QueryExecutionError) as problem:
             st.error(f"Could not answer: {problem}")
         else:
+            # The year comes from the question, so this works for rule and AI answers alike.
+            note = partial_year_note(extract_params(question).year)
+            if note:
+                st.warning(note, icon="⚠️")
             render_answer(plan, result, answer.source)
             remember(question, plan, result, answer.source)
 

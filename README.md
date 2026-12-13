@@ -35,7 +35,7 @@ behind every number.
 - **Optional AI model:** any OpenAI-compatible API (the live demo uses a free Google Gemini key). It writes SQL only for questions the rules can't answer, and that SQL goes through the same validator. The app works fully without it.
 - **Analysis History:** answered questions are saved (last 200), with search, a filter by who answered it, and "run again" (the saved SQL is validated again before it runs). On the public demo each browser session gets its own private, temporary history.
 - **Predictive Analytics:** a 3-month revenue forecast chosen by backtesting against a simple baseline (with an error-based range), and a late-delivery risk model tested on newer orders than it learned from, explained in plain language with its limits.
-- **Tests:** 289 automated tests (`pytest`), including attack cases for the SQL validator, a fake AI model that returns broken and hostile replies, hand-checked KPI values, ML tests on data with a known answer, smoke tests that open every page, and checks that visitors on the public demo cannot see each other's history.
+- **Tests:** 293 automated tests (`pytest`), including attack cases for the SQL validator, a fake AI model that returns broken and hostile replies, hand-checked KPI values, ML tests on data with a known answer, smoke tests that open every page, and checks that visitors on the public demo cannot see each other's history.
 - **Code style:** checked with `ruff` (linting and formatting).
 
 ## 🛡️ Safety design (defense in depth)
@@ -139,7 +139,7 @@ late deliveries), but every row is made up. Its numbers are not real business re
 - The built-in rules understand 13 question types only; anything else needs the optional AI model or gets an honest "can't answer".
 - The live demo's AI model uses a free tier with request limits; when the limit is reached, AI answers fail but the built-in rules keep working.
 - The validator checks that AI-written SQL is **safe**, not that it is the **right calculation**; users should read the SQL shown.
-- The Overview and the report flag partly covered years (2016 and 2018 in this data). On the AI Analyst page, incomplete months are detected with a simple threshold (below 10% of the typical value), but a partly covered year is not.
+- The Overview and the report flag partly covered years (2016 and 2018 in this data). The AI Analyst page warns when a question names a partly covered year, and flags incomplete months with a simple threshold (below 10% of the typical value).
 - The geolocation table and free-text review comments are excluded on purpose.
 - There is no login. Locally, Analysis History is one file for one user; on the public demo it lasts only for one browser session (a page reload starts a new one). There is no monitoring yet.
 - Reports are Markdown files (no PDF yet) and contain tables, not chart images.
