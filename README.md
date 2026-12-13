@@ -1,5 +1,7 @@
 # InsightIQ — Autonomous AI Data Analyst & BI Platform
 
+[![CI](https://github.com/alinazafar1/insightiq/actions/workflows/ci.yml/badge.svg)](https://github.com/alinazafar1/insightiq/actions/workflows/ci.yml)
+
 ### 🔴 Live demo: **[insightiq-demo.streamlit.app](https://insightiq-demo.streamlit.app/)**
 
 > **Status: 7-day MVP build complete.** This is a portfolio project, not a production system
