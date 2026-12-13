@@ -79,7 +79,7 @@ def _parse_reply(reply: str) -> dict:
     if start == -1 or end < start:
         raise LLMError("The AI model did not reply in the expected format.")
     try:
-        data = json.loads(reply[start:end + 1])
+        data = json.loads(reply[start : end + 1])
     except ValueError:
         raise LLMError("The AI model did not reply in the expected format.") from None
     if not isinstance(data, dict):
@@ -158,9 +158,20 @@ def answer_question(question: str, provider: LLMProvider | None, ai_off_reason: 
     try:
         return Answer(write_sql_with_llm(question, provider), "llm")
     except ModelDeclined as reason:
-        return Answer(NoMatch(f"The AI model says this can't be answered from the data: {reason}", plan.suggestions), "none", "The AI model declined.")
+        return Answer(
+            NoMatch(f"The AI model says this can't be answered from the data: {reason}", plan.suggestions),
+            "none",
+            "The AI model declined.",
+        )
     except UnsafeQueryError as reason:
-        return Answer(NoMatch("The AI model's SQL was blocked by the validator, so nothing was run. Try rephrasing, or use one of these:", plan.suggestions), "none", f"Blocked: {reason}")
+        return Answer(
+            NoMatch(
+                "The AI model's SQL was blocked by the validator, so nothing was run. Try rephrasing, or use one of these:",
+                plan.suggestions,
+            ),
+            "none",
+            f"Blocked: {reason}",
+        )
     except LLMError as problem:
         return Answer(plan, "none", f"The AI model could not help: {problem}")
 

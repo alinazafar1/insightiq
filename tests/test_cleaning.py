@@ -11,15 +11,18 @@ from src.profiling.profiler import profile_dataset
 
 # ---------- Helpers ----------
 
+
 def messy_frame() -> pd.DataFrame:
     """A small dataset with one of each problem the cleaner handles."""
     rows = 30
-    return pd.DataFrame({
-        "Order ID": [f"A{i}" for i in range(rows)],
-        "City Name": [" Lahore "] + ["Karachi"] * (rows - 1),
-        "Created At": ["2017-01-02 10:00:00"] * (rows - 1) + ["not a date"],
-        "Amount": pd.Series(["10.5"] * (rows - 1) + ["abc"], dtype=object),
-    })
+    return pd.DataFrame(
+        {
+            "Order ID": [f"A{i}" for i in range(rows)],
+            "City Name": [" Lahore "] + ["Karachi"] * (rows - 1),
+            "Created At": ["2017-01-02 10:00:00"] * (rows - 1) + ["not a date"],
+            "Amount": pd.Series(["10.5"] * (rows - 1) + ["abc"], dtype=object),
+        }
+    )
 
 
 def run(df, *steps):
@@ -27,6 +30,7 @@ def run(df, *steps):
 
 
 # ---------- Safety rules ----------
+
 
 def test_original_dataframe_is_never_modified():
     df = messy_frame()
@@ -94,6 +98,7 @@ def test_cleaning_plan_can_be_saved_as_json():
 
 # ---------- Individual operations ----------
 
+
 def test_drop_duplicates_keeps_first_copy():
     df = pd.DataFrame({"a": [1, 1, 2], "b": ["x", "x", "y"]})
 
@@ -158,6 +163,7 @@ def test_drop_missing_rows():
 
 
 # ---------- Suggestions ----------
+
 
 def test_suggestions_cover_each_problem_and_rename_last():
     df = pd.concat([messy_frame(), messy_frame().iloc[:1]], ignore_index=True)

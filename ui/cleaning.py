@@ -26,14 +26,18 @@ def choose_suggested_steps(suggested: list[CleaningStep]) -> list[CleaningStep]:
     if not suggested:
         st.success("No cleaning steps suggested for this dataset.")
         return []
-    table = pd.DataFrame({
-        "apply": True,
-        "operation": [s.operation for s in suggested],
-        "column": [s.column or "(all)" for s in suggested],
-        "reason": [s.reason for s in suggested],
-    })
+    table = pd.DataFrame(
+        {
+            "apply": True,
+            "operation": [s.operation for s in suggested],
+            "column": [s.column or "(all)" for s in suggested],
+            "reason": [s.reason for s in suggested],
+        }
+    )
     edited = st.data_editor(
-        table, hide_index=True, width="stretch",
+        table,
+        hide_index=True,
+        width="stretch",
         disabled=["operation", "column", "reason"],
         column_config={"apply": st.column_config.CheckboxColumn("Apply?")},
     )
@@ -67,7 +71,9 @@ def render_before_after(before_df: pd.DataFrame, result, before_score: float) ->
     c2.metric("Rows", f"{len(result.df):,}", f"{len(result.df) - len(before_df):+,}", delta_color="off")
     c3.metric("Columns", len(result.df.columns))
 
-    log = result.log_frame()[["operation", "column", "cells_changed", "rows_before", "rows_after", "description", "failed_examples"]]
+    log = result.log_frame()[
+        ["operation", "column", "cells_changed", "rows_before", "rows_after", "description", "failed_examples"]
+    ]
     st.markdown("**What each step will do**")
     st.dataframe(log, hide_index=True, width="stretch")
     if any(entry.failed_examples for entry in result.log):

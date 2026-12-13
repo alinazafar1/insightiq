@@ -62,17 +62,13 @@ def validate_file(filename: str, size_bytes: int) -> str:
     extension = Path(filename).suffix.lower()
     if extension not in config.ALLOWED_EXTENSIONS:
         allowed = ", ".join(sorted(config.ALLOWED_EXTENSIONS))
-        raise IngestionError(
-            f"Unsupported file type '{extension or 'none'}'. Allowed: {allowed}."
-        )
+        raise IngestionError(f"Unsupported file type '{extension or 'none'}'. Allowed: {allowed}.")
     if size_bytes == 0:
         raise IngestionError("The file is empty (0 bytes).")
     max_bytes = config.MAX_UPLOAD_MB * 1024 * 1024
     if size_bytes > max_bytes:
         size_mb = size_bytes / (1024 * 1024)
-        raise IngestionError(
-            f"File is {size_mb:.1f} MB; the limit is {config.MAX_UPLOAD_MB} MB."
-        )
+        raise IngestionError(f"File is {size_mb:.1f} MB; the limit is {config.MAX_UPLOAD_MB} MB.")
     return extension
 
 
@@ -194,7 +190,5 @@ def load_dataset(
         sheet_name=chosen_sheet,
         available_sheets=sheets,
     )
-    logger.info(
-        "Loaded %s: %d rows x %d cols", filename, metadata.n_rows, metadata.n_cols
-    )
+    logger.info("Loaded %s: %d rows x %d cols", filename, metadata.n_rows, metadata.n_cols)
     return LoadedDataset(df=df, metadata=metadata)

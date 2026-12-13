@@ -118,4 +118,3 @@ if __name__ == "__main__":
     out = config.PROJECT_ROOT / "reports" / report_file_name(chosen)
     out.write_text(build_overview_report(chosen), encoding="utf-8")
     print(f"Report saved to {out}")
-    

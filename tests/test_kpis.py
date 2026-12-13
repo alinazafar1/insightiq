@@ -68,13 +68,15 @@ def test_every_kpi_explains_what_it_counts(olist_db):
         assert len(kpi.definition) > 20
 
 
-@pytest.mark.parametrize("kind, value, shown", [
-    ("money", 13494400.738, "13,494,400.74"),
-    ("count", 99441.0, "99,441"),
-    ("percent", 6.789, "6.8%"),
-    ("score", 4.0864, "4.09 / 5"),
-    ("money", None, "No data"),
-])
+@pytest.mark.parametrize(
+    "kind, value, shown",
+    [
+        ("money", 13494400.738, "13,494,400.74"),
+        ("count", 99441.0, "99,441"),
+        ("percent", 6.789, "6.8%"),
+        ("score", 4.0864, "4.09 / 5"),
+        ("money", None, "No data"),
+    ],
+)
 def test_kpi_formatting(kind, value, shown):
     assert format_kpi(Kpi("k", "K", value, kind, "definition")) == shown
-    

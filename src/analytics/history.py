@@ -99,4 +99,3 @@ if __name__ == "__main__":
     print(f"{len(entries)} saved questions (newest first):")
     for e in entries:
         print(f"  {e.asked_at}  [{e.answered_by}]  {e.question}  ->  {e.understood_as} ({e.row_count} rows)")
-        

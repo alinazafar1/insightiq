@@ -70,50 +70,73 @@ def _column_warnings(df: pd.DataFrame, col: ColumnProfile) -> list[QualityWarnin
             severity = "medium"
         else:
             severity = "low"
-        found.append(QualityWarning(
-            severity, col.name, "missing_values",
-            f"{col.missing_count:,} missing values ({col.missing_pct:.1f}% of rows).",
-            "Check whether blanks are expected (e.g. not-yet-delivered orders) "
-            "before filling or dropping them.",
-        ))
+        found.append(
+            QualityWarning(
+                severity,
+                col.name,
+                "missing_values",
+                f"{col.missing_count:,} missing values ({col.missing_pct:.1f}% of rows).",
+                "Check whether blanks are expected (e.g. not-yet-delivered orders) before filling or dropping them.",
+            )
+        )
 
     if col.non_missing and col.unique_count == 1:
-        found.append(QualityWarning(
-            "low", col.name, "constant_column",
-            "Every non-missing value is the same, so the column carries no information.",
-            "Consider excluding it from analysis.",
-        ))
+        found.append(
+            QualityWarning(
+                "low",
+                col.name,
+                "constant_column",
+                "Every non-missing value is the same, so the column carries no information.",
+                "Consider excluding it from analysis.",
+            )
+        )
 
     if col.stored_as_text:
-        found.append(QualityWarning(
-            "medium", col.name, "stored_as_text",
-            f"Looks like {col.semantic_type} values stored as text.",
-            f"Convert to {col.semantic_type} so it can be sorted, filtered and calculated.",
-        ))
+        found.append(
+            QualityWarning(
+                "medium",
+                col.name,
+                "stored_as_text",
+                f"Looks like {col.semantic_type} values stored as text.",
+                f"Convert to {col.semantic_type} so it can be sorted, filtered and calculated.",
+            )
+        )
 
     if col.role == "identifier" and col.unique_pct < 100.0:
-        found.append(QualityWarning(
-            "low", col.name, "repeated_identifier",
-            f"ID-like column has repeated values ({col.unique_pct:.1f}% unique).",
-            "It may not uniquely identify rows; check before using it as a key.",
-        ))
+        found.append(
+            QualityWarning(
+                "low",
+                col.name,
+                "repeated_identifier",
+                f"ID-like column has repeated values ({col.unique_pct:.1f}% unique).",
+                "It may not uniquely identify rows; check before using it as a key.",
+            )
+        )
 
     if col.kind == "numeric" and col.role != "identifier" and col.numeric_stats:
         negatives = int(col.numeric_stats["negatives"] or 0)
         if negatives:
-            found.append(QualityWarning(
-                "low", col.name, "negative_values",
-                f"{negatives:,} negative values.",
-                "Confirm negatives are valid here (e.g. refunds), not entry errors.",
-            ))
+            found.append(
+                QualityWarning(
+                    "low",
+                    col.name,
+                    "negative_values",
+                    f"{negatives:,} negative values.",
+                    "Confirm negatives are valid here (e.g. refunds), not entry errors.",
+                )
+            )
         outliers = find_outliers(df[col.name])
         if outliers and outliers.count:
-            found.append(QualityWarning(
-                "low", col.name, "outliers_iqr",
-                f"{outliers.count:,} values ({outliers.pct:.1f}%) fall outside "
-                f"[{outliers.lower_fence:,.2f}, {outliers.upper_fence:,.2f}] (IQR rule).",
-                "Investigate them; unusual is not the same as wrong. Do not delete automatically.",
-            ))
+            found.append(
+                QualityWarning(
+                    "low",
+                    col.name,
+                    "outliers_iqr",
+                    f"{outliers.count:,} values ({outliers.pct:.1f}%) fall outside "
+                    f"[{outliers.lower_fence:,.2f}, {outliers.upper_fence:,.2f}] (IQR rule).",
+                    "Investigate them; unusual is not the same as wrong. Do not delete automatically.",
+                )
+            )
     return found
 
 
@@ -121,12 +144,15 @@ def build_warnings(df: pd.DataFrame, profile: DatasetProfile) -> list[QualityWar
     """All warnings for a dataset, most severe first."""
     found: list[QualityWarning] = []
     if profile.duplicate_rows:
-        found.append(QualityWarning(
-            "medium", "(dataset)", "duplicate_rows",
-            f"{profile.duplicate_rows:,} fully duplicated rows "
-            f"({profile.duplicate_rows_pct:.2f}%).",
-            "Review them; remove only if they are true duplicates, not repeat purchases.",
-        ))
+        found.append(
+            QualityWarning(
+                "medium",
+                "(dataset)",
+                "duplicate_rows",
+                f"{profile.duplicate_rows:,} fully duplicated rows ({profile.duplicate_rows_pct:.2f}%).",
+                "Review them; remove only if they are true duplicates, not repeat purchases.",
+            )
+        )
     for col in profile.columns:
         found.extend(_column_warnings(df, col))
     return sorted(found, key=lambda w: SEVERITY_ORDER[w.severity])

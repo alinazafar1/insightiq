@@ -12,8 +12,8 @@ Honesty rules:
 from __future__ import annotations
 
 import warnings
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 import numpy as np
 import pandas as pd
@@ -44,9 +44,7 @@ def holt_damped(history: pd.Series, horizon: int) -> np.ndarray:
     """Holt's method: learns a level and a trend; 'damped' makes the trend fade out."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # small samples often trigger optimiser warnings
-        fit = ExponentialSmoothing(
-            history, trend="add", damped_trend=True, initialization_method="estimated"
-        ).fit()
+        fit = ExponentialSmoothing(history, trend="add", damped_trend=True, initialization_method="estimated").fit()
         return np.asarray(fit.forecast(horizon), dtype=float)
 
 
@@ -64,7 +62,7 @@ def backtest_errors(series: pd.Series, model: Model, horizon: int = HORIZON, min
     """
     rows = []
     for end in range(min_train, len(series) - horizon + 1):
-        train, actual = series.iloc[:end], series.iloc[end:end + horizon]
+        train, actual = series.iloc[:end], series.iloc[end : end + horizon]
         rows.append(actual.to_numpy() - model(train, horizon))
     return np.array(rows)
 
@@ -89,11 +87,13 @@ def forecast_revenue(monthly: MonthlySeries, horizon: int = HORIZON) -> Forecast
     for name, model in MODELS.items():
         e = backtest_errors(series, model, horizon)
         errors[name] = e
-        rows.append({
-            "model": name,
-            "average_error": float(np.mean(np.abs(e))),
-            "average_pct_error": float(np.mean(np.abs(e) / actual) * 100),
-        })
+        rows.append(
+            {
+                "model": name,
+                "average_error": float(np.mean(np.abs(e))),
+                "average_pct_error": float(np.mean(np.abs(e) / actual) * 100),
+            }
+        )
     scores = pd.DataFrame(rows).sort_values("average_error").reset_index(drop=True)
 
     best = scores.iloc[0]
@@ -107,12 +107,14 @@ def forecast_revenue(monthly: MonthlySeries, horizon: int = HORIZON) -> Forecast
     low = point + np.quantile(e, RANGE_LOW, axis=0)
     high = point + np.quantile(e, RANGE_HIGH, axis=0)
     months = pd.date_range(series.index[-1] + pd.offsets.MonthBegin(1), periods=horizon, freq="MS")
-    forecast = pd.DataFrame({
-        "month": months,
-        "forecast": point.round(2),
-        "low": np.clip(low, 0, None).round(2),
-        "high": high.round(2),
-    })
+    forecast = pd.DataFrame(
+        {
+            "month": months,
+            "forecast": point.round(2),
+            "low": np.clip(low, 0, None).round(2),
+            "high": high.round(2),
+        }
+    )
 
     notes = [
         f"Accuracy comes from {len(e)} backtests on months the model had not seen; "

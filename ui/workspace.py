@@ -42,9 +42,7 @@ def render_metadata(dataset: LoadedDataset) -> None:
     st.dataframe(dataset.df.head(config.PREVIEW_ROWS), width="stretch")
 
     st.subheader("Columns and data types")
-    columns_df = pd.DataFrame(
-        {"column": list(meta.columns.keys()), "dtype": list(meta.columns.values())}
-    )
+    columns_df = pd.DataFrame({"column": list(meta.columns.keys()), "dtype": list(meta.columns.values())})
     st.dataframe(columns_df, width="stretch", hide_index=True)
 
 

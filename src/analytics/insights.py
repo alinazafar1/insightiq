@@ -85,27 +85,31 @@ def trend_insights(df: pd.DataFrame, x: str, y: str, grain: str = "month") -> li
     if first[y] != 0:
         change = (last[y] - first[y]) / abs(first[y]) * 100
         direction = "rose" if change > 0 else "fell" if change < 0 else "stayed flat"
-        found.append(Insight(
-            "trend",
-            f"{_name(y).capitalize()} {direction} from {_fmt(first[y])} in {_label(first[x], grain)} "
-            f"to {_fmt(last[y])} in {_label(last[x], grain)} ({change:+.1f}%).",
-        ))
+        found.append(
+            Insight(
+                "trend",
+                f"{_name(y).capitalize()} {direction} from {_fmt(first[y])} in {_label(first[x], grain)} "
+                f"to {_fmt(last[y])} in {_label(last[x], grain)} ({change:+.1f}%).",
+            )
+        )
     peak = data.loc[data[y].idxmax()]
     found.append(Insight("trend", f"Highest {_name(y)}: {_fmt(peak[y])} in {_label(peak[x], grain)}."))
     if left_out:
-        periods = ", ".join(
-            f"{_label(row[x], grain)} ({_fmt(row[y])})" for row in sorted(left_out, key=lambda r: r[x])
+        periods = ", ".join(f"{_label(row[x], grain)} ({_fmt(row[y])})" for row in sorted(left_out, key=lambda r: r[x]))
+        found.append(
+            Insight(
+                "caution",
+                f"Left out of the comparison because they are far below the typical {_fmt(typical)} "
+                f"and are probably incomplete data: {periods}.",
+            )
         )
-        found.append(Insight(
-            "caution",
-            f"Left out of the comparison because they are far below the typical {_fmt(typical)} "
-            f"and are probably incomplete data: {periods}.",
-        ))
     if grain == "year":
-        found.append(Insight(
-            "caution",
-            "Yearly totals depend on how much of each year the data covers; a partly covered year looks smaller.",
-        ))
+        found.append(
+            Insight(
+                "caution",
+                "Yearly totals depend on how much of each year the data covers; a partly covered year looks smaller.",
+            )
+        )
     return found
 
 
@@ -117,11 +121,13 @@ def ranking_insights(df: pd.DataFrame, x: str, y: str) -> list[Insight]:
     shown = f"the {len(data)} shown"
 
     if not is_additive(y):
-        return [Insight(
-            "ranking",
-            f"Highest {_name(y)}: {_label(top[x])} ({_fmt(top[y])}); lowest of {shown}: "
-            f"{_label(bottom[x])} ({_fmt(bottom[y])}).",
-        )]
+        return [
+            Insight(
+                "ranking",
+                f"Highest {_name(y)}: {_label(top[x])} ({_fmt(top[y])}); lowest of {shown}: "
+                f"{_label(bottom[x])} ({_fmt(bottom[y])}).",
+            )
+        ]
 
     total = data[y].sum()
     if total <= 0:
@@ -146,11 +152,13 @@ def sample_size_cautions(df: pd.DataFrame, x: str | None, y: str | None) -> list
         return []
     names = ", ".join(f"{_label(r[x])} ({_fmt(r[count_column])})" for _, r in small.head(5).iterrows())
     more = f" and {len(small) - 5} more" if len(small) > 5 else ""
-    return [Insight(
-        "caution",
-        f"These values are averages of fewer than {SMALL_SAMPLE} {_name(count_column)}: {names}{more}. "
-        "Treat them with care.",
-    )]
+    return [
+        Insight(
+            "caution",
+            f"These values are averages of fewer than {SMALL_SAMPLE} {_name(count_column)}: {names}{more}. "
+            "Treat them with care.",
+        )
+    ]
 
 
 def single_row_insights(df: pd.DataFrame) -> list[Insight]:
@@ -165,11 +173,13 @@ def single_row_insights(df: pd.DataFrame) -> list[Insight]:
     if median <= 0 or abs(mean - median) / median < 0.10:
         return []
     side, pull = ("higher", "large") if mean > median else ("lower", "small")
-    return [Insight(
-        "distribution",
-        f"The average ({_fmt(mean)}) is {abs(mean - median) / median:.0%} {side} than the median ({_fmt(median)}): "
-        f"a few unusually {pull} values pull the average, so the median better describes a typical case.",
-    )]
+    return [
+        Insight(
+            "distribution",
+            f"The average ({_fmt(mean)}) is {abs(mean - median) / median:.0%} {side} than the median ({_fmt(median)}): "
+            f"a few unusually {pull} values pull the average, so the median better describes a typical case.",
+        )
+    ]
 
 
 def generate_insights(plan: SqlPlan, df: pd.DataFrame) -> list[Insight]:

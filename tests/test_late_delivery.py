@@ -34,24 +34,27 @@ def fake_orders(n: int = 4000, signal: bool = True, seed: int = 0) -> pd.DataFra
     late = rng.random(n) < late_chance
     promised = purchased + pd.Timedelta(days=20)
     delivered = promised + pd.to_timedelta(np.where(late, 5, -5), unit="D")
-    return pd.DataFrame({
-        "purchased_at": purchased,
-        "promised_date": promised,
-        "delivered_at": delivered,
-        "promised_days": 20,
-        "items": rng.integers(1, 4, n),
-        "sellers": 1,
-        "price": rng.uniform(10, 300, n),
-        "freight": rng.uniform(5, 40, n),
-        "weight_kg": rng.uniform(0.1, 5, n),
-        "customer_state": state,
-        "seller_state": "SP",
-        "same_state": np.where(state == "SP", "yes", "no"),
-        "late": late,
-    })
+    return pd.DataFrame(
+        {
+            "purchased_at": purchased,
+            "promised_date": promised,
+            "delivered_at": delivered,
+            "promised_days": 20,
+            "items": rng.integers(1, 4, n),
+            "sellers": 1,
+            "price": rng.uniform(10, 300, n),
+            "freight": rng.uniform(5, 40, n),
+            "weight_kg": rng.uniform(0.1, 5, n),
+            "customer_state": state,
+            "seller_state": "SP",
+            "same_state": np.where(state == "SP", "yes", "no"),
+            "late": late,
+        }
+    )
 
 
 # ---------- No leakage ----------
+
 
 def test_features_never_include_facts_known_only_after_delivery():
     features = set(NUMERIC + CATEGORICAL)
@@ -71,6 +74,7 @@ def test_orders_sql_passes_the_validator():
 
 # ---------- Splitting and settling ----------
 
+
 def test_time_split_tests_only_on_newer_orders():
     train, test = time_split(fake_orders(1000), test_share=0.2)
     assert len(train) == 800 and len(test) == 200
@@ -88,6 +92,7 @@ def test_orders_too_new_to_judge_are_left_out():
 
 # ---------- Measuring (checked by hand) ----------
 
+
 def test_share_late_in_top_by_hand():
     y = np.array([1, 0, 1, 0, 0, 0, 0, 0, 0, 1])
     risk = np.array([0.9, 0.8, 0.7, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.2])
@@ -97,6 +102,7 @@ def test_share_late_in_top_by_hand():
 
 
 # ---------- The model ----------
+
 
 def test_model_finds_a_real_signal():
     r = train_and_evaluate(fake_orders(signal=True))
@@ -118,6 +124,7 @@ def test_baseline_accuracy_is_reported_so_accuracy_cannot_fool_us():
 
 
 # ---------- Real database path ----------
+
 
 def test_orders_load_from_the_database_with_correct_features(olist_db):
     df = load_orders(olist_db)

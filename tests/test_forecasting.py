@@ -38,6 +38,7 @@ def series(values) -> MonthlySeries:
 
 # ---------- Preparing the monthly series ----------
 
+
 def test_incomplete_edge_months_are_left_out_and_named():
     values = [5.0] + [1000.0] * 14 + [3.0]  # tiny first and last month
     df = pd.DataFrame({"month": months(16, "2016-12-01"), "revenue": values})
@@ -76,6 +77,7 @@ def test_revenue_means_the_same_as_on_the_ai_analyst_page(olist_db):
 
 # ---------- Simple models (checked by hand) ----------
 
+
 def test_last_value_repeats_the_last_month():
     assert last_value(pd.Series([1.0, 5.0, 7.0]), 3).tolist() == [7.0, 7.0, 7.0]
 
@@ -86,6 +88,7 @@ def test_straight_line_continues_the_average_change():
 
 
 # ---------- Backtesting ----------
+
 
 def test_backtest_shape_and_errors_by_hand():
     s = pd.Series(np.arange(1.0, 21.0))  # 1, 2, ..., 20
@@ -109,6 +112,7 @@ def test_backtest_never_shows_the_model_the_months_it_is_tested_on():
 
 
 # ---------- The forecast ----------
+
 
 def test_straight_growth_is_found_and_beats_the_baseline():
     result = forecast_revenue(series(100.0 + 10 * np.arange(20)))  # 100, 110, ..., 290
@@ -148,4 +152,3 @@ def test_a_tie_with_the_baseline_does_not_depend_on_model_order(monkeypatch):
     result = fc.forecast_revenue(series([500.0] * 20))
     assert result.chosen == BASELINE
     assert not result.beats_baseline
-    

@@ -32,7 +32,11 @@ def test_entries_come_back_newest_first_with_all_details(db):
     assert [e.question for e in entries] == ["second question", "first question"]
     newest = entries[0]
     assert (newest.asked_at, newest.understood_as, newest.answered_by, newest.row_count, newest.sql) == (
-        "2026-12-12 10:00:00", "Orders by status", "rules", 8, SQL,
+        "2026-12-12 10:00:00",
+        "Orders by status",
+        "rules",
+        8,
+        SQL,
     )
 
 

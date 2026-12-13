@@ -25,6 +25,7 @@ def monthly(values, start="2017-01-01"):
 
 # ---------- Trends ----------
 
+
 def test_trend_reports_change_and_peak():
     found = texts(trend_insights(monthly([100, 150, 300, 200]), "period", "orders"))
     assert found[0] == "Orders rose from 100 in Jan 2017 to 200 in Apr 2017 (+100.0%)."
@@ -51,7 +52,9 @@ def test_too_few_periods_give_no_trend():
 
 
 def test_yearly_periods_are_labelled_by_year():
-    df = pd.DataFrame({"period": pd.to_datetime(["2016-01-01", "2017-01-01", "2018-01-01"]), "orders": [300, 45000, 54000]})
+    df = pd.DataFrame(
+        {"period": pd.to_datetime(["2016-01-01", "2017-01-01", "2018-01-01"]), "orders": [300, 45000, 54000]}
+    )
     found = texts(trend_insights(df, "period", "orders", grain="year"))
     # 2016 is tiny (partial year) -> left out, instead of reporting "+17,900%".
     assert found[0] == "Orders rose from 45,000 in 2017 to 54,000 in 2018 (+20.0%)."
@@ -60,6 +63,7 @@ def test_yearly_periods_are_labelled_by_year():
 
 
 # ---------- Rankings ----------
+
 
 def test_additive_ranking_gives_share_and_gap():
     df = pd.DataFrame({"state": ["SP", "RJ", "MG", "RS", "PR"], "customers": [400, 100, 50, 30, 20]})
@@ -81,15 +85,23 @@ def test_averages_are_never_given_a_share_of_total():
     assert "%" not in found[0]
 
 
-@pytest.mark.parametrize("column, additive", [
-    ("revenue", True), ("orders", True), ("avg_delivery_days", False),
-    ("average_order_value", False), ("median_order_value", False), ("pct_of_orders", False),
-])
+@pytest.mark.parametrize(
+    "column, additive",
+    [
+        ("revenue", True),
+        ("orders", True),
+        ("avg_delivery_days", False),
+        ("average_order_value", False),
+        ("median_order_value", False),
+        ("pct_of_orders", False),
+    ],
+)
 def test_additive_columns(column, additive):
     assert is_additive(column) is additive
 
 
 # ---------- Cautions ----------
+
 
 def test_small_samples_are_flagged_for_averages():
     df = pd.DataFrame({"state": ["SP", "RR"], "avg_delivery_days": [8.7, 29.3], "delivered_orders": [40000, 41]})
@@ -115,6 +127,7 @@ def test_similar_average_and_median_say_nothing():
 
 # ---------- Whole pipeline ----------
 
+
 def test_empty_result_gives_no_insights():
     plan = plan_question("top categories")
     assert generate_insights(plan, pd.DataFrame(columns=["category", "revenue"])) == []
@@ -123,9 +136,19 @@ def test_empty_result_gives_no_insights():
 def test_every_intent_runs_on_the_mini_database(olist_db):
     """No crash for any question type, and every insight is plain text."""
     for question in [
-        "revenue per month", "orders per year", "order status", "top categories", "top sellers",
-        "customers by state", "orders by state", "payment types", "review scores", "late deliveries",
-        "delivery time by state", "average order value", "repeat customers",
+        "revenue per month",
+        "orders per year",
+        "order status",
+        "top categories",
+        "top sellers",
+        "customers by state",
+        "orders by state",
+        "payment types",
+        "review scores",
+        "late deliveries",
+        "delivery time by state",
+        "average order value",
+        "repeat customers",
     ]:
         plan = plan_question(question)
         assert isinstance(plan, SqlPlan)

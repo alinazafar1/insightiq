@@ -31,20 +31,57 @@ DIALECT = "duckdb"
 ALLOWED_ROOTS = (exp.Select, exp.Union, exp.Intersect, exp.Except)
 
 # sqlglot class names of functions analysts need. Anything else is rejected.
-ALLOWED_FUNCTIONS = frozenset({
-    # aggregates
-    "Count", "Sum", "Avg", "Min", "Max", "Median", "Stddev", "CountIf", "PercentileCont",
-    # numbers and logic
-    "Round", "Abs", "Coalesce", "Nullif", "Greatest", "Least", "Case", "If", "Cast", "TryCast",
-    "Exists",
-    # dates
-    "CurrentDate", "DateDiff", "DateTrunc", "TimestampTrunc", "Extract", "Year", "Quarter",
-    "Month", "Day", "DayOfWeek", "TimeToStr", "TimeToUnix",
-    # text
-    "Lower", "Upper", "Trim", "Length", "Concat",
-    # window functions
-    "RowNumber", "Rank", "DenseRank", "Lag", "Lead",
-})
+ALLOWED_FUNCTIONS = frozenset(
+    {
+        # aggregates
+        "Count",
+        "Sum",
+        "Avg",
+        "Min",
+        "Max",
+        "Median",
+        "Stddev",
+        "CountIf",
+        "PercentileCont",
+        # numbers and logic
+        "Round",
+        "Abs",
+        "Coalesce",
+        "Nullif",
+        "Greatest",
+        "Least",
+        "Case",
+        "If",
+        "Cast",
+        "TryCast",
+        "Exists",
+        # dates
+        "CurrentDate",
+        "DateDiff",
+        "DateTrunc",
+        "TimestampTrunc",
+        "Extract",
+        "Year",
+        "Quarter",
+        "Month",
+        "Day",
+        "DayOfWeek",
+        "TimeToStr",
+        "TimeToUnix",
+        # text
+        "Lower",
+        "Upper",
+        "Trim",
+        "Length",
+        "Concat",
+        # window functions
+        "RowNumber",
+        "Rank",
+        "DenseRank",
+        "Lag",
+        "Lead",
+    }
+)
 
 
 class UnsafeQueryError(Exception):
@@ -100,7 +137,7 @@ def _check_tables(tree: exp.Expression, model: SemanticModel) -> set[str]:
 def _check_functions_and_clauses(tree: exp.Expression) -> None:
     if tree.find(exp.Into):
         raise UnsafeQueryError("SELECT ... INTO is not allowed.")
-    
+
     for func in tree.find_all(exp.Func):
         if isinstance(func, exp.Connector):  # AND / OR are operators, not functions
             continue
@@ -138,9 +175,7 @@ def _apply_row_limit(tree: exp.Expression, max_rows: int) -> tuple[exp.Expressio
     return wrapped, max_rows
 
 
-def validate_sql(
-    sql: str, model: SemanticModel = OLIST_MODEL, max_rows: int = config.SQL_MAX_ROWS
-) -> ValidatedQuery:
+def validate_sql(sql: str, model: SemanticModel = OLIST_MODEL, max_rows: int = config.SQL_MAX_ROWS) -> ValidatedQuery:
     """Check a query against every rule. Returns the safe SQL or raises UnsafeQueryError."""
     tree = _parse_single_statement(sql)
     tables = _check_tables(tree, model)

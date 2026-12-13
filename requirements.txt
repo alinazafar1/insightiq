@@ -22,3 +22,5 @@ python-dotenv==1.2.4
 # ===== Machine learning (Day 5) =====
 scikit-learn==1.10.0
 statsmodels==0.15.0
+# ===== Code style =====
+ruff==0.17.7

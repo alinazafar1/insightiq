@@ -103,10 +103,12 @@ def time_split(df: pd.DataFrame, test_share: float = TEST_SHARE) -> tuple[pd.Dat
 
 
 def build_model() -> Pipeline:
-    numeric = Pipeline([
-        ("log", FunctionTransformer(np.log1p, feature_names_out="one-to-one")),  # prices and weights are skewed
-        ("scale", StandardScaler()),
-    ])
+    numeric = Pipeline(
+        [
+            ("log", FunctionTransformer(np.log1p, feature_names_out="one-to-one")),  # prices and weights are skewed
+            ("scale", StandardScaler()),
+        ]
+    )
     states = OneHotEncoder(handle_unknown="ignore", min_frequency=30)  # rare states grouped together
     features = ColumnTransformer([("numeric", numeric, NUMERIC), ("categories", states, CATEGORICAL)])
     model = LogisticRegression(max_iter=2000, class_weight="balanced")  # late orders are rare: weigh them up
@@ -180,7 +182,9 @@ def train_and_evaluate(df: pd.DataFrame) -> LateDeliveryResult:
     if unsettled:
         notes.append(f"{unsettled:,} of the newest orders were left out because they may not have arrived yet.")
     if abs(late_rate - train["late"].mean()) > 0.5 * train["late"].mean():
-        notes.append("The late rate in the test period differs a lot from the training period; results may not hold later.")
+        notes.append(
+            "The late rate in the test period differs a lot from the training period; results may not hold later."
+        )
 
     return LateDeliveryResult(
         train_orders=len(train),
@@ -208,11 +212,15 @@ if __name__ == "__main__":
     print(f"Train orders: {r.train_orders:,} | test orders: {r.test_orders:,} ({r.test_period})")
     print(f"Left out (may not have arrived yet): {r.left_out_unsettled:,}")
     print(f"Late rate: train {r.late_rate_train:.1%} | test {r.late_rate_test:.1%}")
-    print(f"\nBaseline 'everything on time' accuracy: {r.always_on_time_accuracy:.1%}  (looks great, catches 0 late orders)")
+    print(
+        f"\nBaseline 'everything on time' accuracy: {r.always_on_time_accuracy:.1%}  (looks great, catches 0 late orders)"
+    )
     print(f"Model ranking quality (AUC, 0.5 = random): {r.auc:.3f}")
-    print(f"Riskiest {TOP_SHARE:.0%} of test orders: {r.top_precision:.1%} were late "
-          f"(random pick: {r.late_rate_test:.1%}, {r.lift:.1f}x better); "
-          f"they include {r.top_recall:.1%} of all late orders")
+    print(
+        f"Riskiest {TOP_SHARE:.0%} of test orders: {r.top_precision:.1%} were late "
+        f"(random pick: {r.late_rate_test:.1%}, {r.lift:.1f}x better); "
+        f"they include {r.top_recall:.1%} of all late orders"
+    )
     print("\nStrongest signals (positive = more risk):")
     print(r.strongest_signals.round(3).to_string(index=False))
     print("\nNotes:")

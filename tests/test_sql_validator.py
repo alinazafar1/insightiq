@@ -27,6 +27,7 @@ SAFE_QUERIES = [
     "AND i.price BETWEEN 10 AND 100)",
 ]
 
+
 @pytest.mark.parametrize("sql", SAFE_QUERIES)
 def test_safe_queries_are_allowed(sql):
     result = validate_sql(sql)
@@ -80,6 +81,7 @@ def test_very_long_query_is_blocked():
 
 # ---------- Row limit ----------
 
+
 def _limit_of(sql: str) -> int:
     return int(sqlglot.parse_one(sql, read="duckdb").args["limit"].expression.this)
 
@@ -109,6 +111,7 @@ def test_union_is_wrapped_with_limit():
 
 # ---------- What actually runs ----------
 
+
 def test_select_star_expands_to_allowed_columns_only():
     result = validate_sql("SELECT * FROM order_reviews")
     assert "review_score" in result.sql
@@ -129,6 +132,7 @@ def test_validated_sql_passes_validation_again():
 
 
 # ---------- Semantic layer allow-list ----------
+
 
 def test_untrusted_and_risky_data_is_not_allowed():
     allowed = OLIST_MODEL.allowed_columns()

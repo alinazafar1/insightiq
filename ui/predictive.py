@@ -47,8 +47,13 @@ def render_forecast(db_version: float) -> None:
     c1, c2, c3 = st.columns(3)
     c1.metric("Method used", result.chosen.split(" (")[0], help=result.chosen)
     c2.metric("Typical error in backtests", f"{best['average_pct_error']:.1f}%")
-    c3.metric("History used", f"{len(result.history)} months", f"{first:%b %Y} to {last:%b %Y}",
-              delta_color="off", delta_arrow="off")
+    c3.metric(
+        "History used",
+        f"{len(result.history)} months",
+        f"{first:%b %Y} to {last:%b %Y}",
+        delta_color="off",
+        delta_arrow="off",
+    )
 
     if not result.beats_baseline:
         st.info(
@@ -60,7 +65,9 @@ def render_forecast(db_version: float) -> None:
     with st.container(border=True):
         st.markdown("**Forecast** (shaded band = where 8 of 10 past forecasts landed)")
         for row in result.forecast.itertuples():
-            st.markdown(f"- **{row.month:%b %Y}:** about {money(row.forecast)} (likely {money(row.low)} to {money(row.high)})")
+            st.markdown(
+                f"- **{row.month:%b %Y}:** about {money(row.forecast)} (likely {money(row.low)} to {money(row.high)})"
+            )
 
     render_limits(result.notes)
     if result.left_out:
@@ -85,7 +92,9 @@ def render_late_delivery(db_version: float) -> None:
     top = f"{TOP_SHARE:.0%}"
     c1, c2, c3, c4 = st.columns(4)
     plain_delta = dict(delta_color="off", delta_arrow="off")
-    c1.metric(f"Late among riskiest {top}", f"{r.top_precision:.1%}", f"random pick: {r.late_rate_test:.1%}", **plain_delta)
+    c1.metric(
+        f"Late among riskiest {top}", f"{r.top_precision:.1%}", f"random pick: {r.late_rate_test:.1%}", **plain_delta
+    )
     c2.metric("Better than random", f"{r.lift:.1f}x")
     c3.metric("Late orders caught", f"{r.top_recall:.1%}", f"by checking {top} of orders", **plain_delta)
     c4.metric("Ranking quality (AUC)", f"{r.auc:.2f}", "0.50 = random", **plain_delta)
@@ -97,7 +106,7 @@ def render_late_delivery(db_version: float) -> None:
             f"will really be late, against {r.late_rate_test:.1%} for a random {top}.\n"
             f"- Most flagged orders (**{1 - r.top_precision:.0%}**) will still arrive on time: use the score to "
             "decide what to check first, not to promise a customer that an order will be late.\n"
-            f"- \"Everything is on time\" is {r.always_on_time_accuracy:.1%} accurate here but catches no late "
+            f'- "Everything is on time" is {r.always_on_time_accuracy:.1%} accurate here but catches no late '
             "orders, which is why accuracy is not the measure used."
         )
 

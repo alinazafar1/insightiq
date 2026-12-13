@@ -9,6 +9,7 @@ from src.profiling.quality_score import WEIGHTS, calculate_quality_score
 
 # ---------- Helpers ----------
 
+
 def dates_as_text(n: int) -> pd.Series:
     """n timestamps stored as plain strings, like a CSV column."""
     return pd.Series(pd.date_range("2017-01-01", periods=n, freq="h").strftime("%Y-%m-%d %H:%M:%S"))
@@ -21,11 +22,14 @@ def checks_for(warnings, column):
 
 # ---------- Profiler ----------
 
+
 def test_profile_counts_missing_and_duplicates():
-    df = pd.DataFrame({
-        "city": ["Lahore", None, "Karachi", "Karachi"],
-        "amount": [10.0, 20.0, None, None],
-    })
+    df = pd.DataFrame(
+        {
+            "city": ["Lahore", None, "Karachi", "Karachi"],
+            "amount": [10.0, 20.0, None, None],
+        }
+    )
 
     profile = profile_dataset(df)
 
@@ -65,6 +69,7 @@ def test_numeric_stats_count_zeros_and_negatives():
 
 # ---------- Type inference ----------
 
+
 def test_dates_stored_as_text_are_detected():
     df = pd.DataFrame({"created": dates_as_text(100)})
 
@@ -86,11 +91,13 @@ def test_numbers_stored_as_text_are_detected():
 
 def test_identifier_and_categorical_roles():
     n = 100
-    df = pd.DataFrame({
-        "order_id": [f"{i:032x}" for i in range(n)],
-        "status": ["delivered", "shipped"] * (n // 2),
-        "comment": [f"great product number {i}" for i in range(n)],
-    })
+    df = pd.DataFrame(
+        {
+            "order_id": [f"{i:032x}" for i in range(n)],
+            "status": ["delivered", "shipped"] * (n // 2),
+            "comment": [f"great product number {i}" for i in range(n)],
+        }
+    )
 
     roles = {c.name: c.role for c in profile_dataset(df).columns}
 
@@ -100,6 +107,7 @@ def test_identifier_and_categorical_roles():
 
 
 # ---------- Outliers and warnings ----------
+
 
 def test_iqr_outliers_use_the_documented_fences():
     # Q1 = 3.25, Q3 = 7.75, IQR = 4.5 -> fences [-3.5, 14.5]
@@ -151,18 +159,21 @@ def test_clean_data_produces_no_warnings():
 
 # ---------- Quality score ----------
 
+
 def test_score_weights_add_up_to_one():
     assert sum(WEIGHTS.values()) == pytest.approx(1.0)
 
 
 def test_score_matches_hand_calculation():
     # 4 columns, 10 rows, 2 dates stored as text, nothing missing or duplicated.
-    df = pd.DataFrame({
-        "d1": dates_as_text(10),
-        "d2": dates_as_text(10),
-        "amount": [float(i) for i in range(10)],
-        "group": ["a", "b"] * 5,
-    })
+    df = pd.DataFrame(
+        {
+            "d1": dates_as_text(10),
+            "d2": dates_as_text(10),
+            "amount": [float(i) for i in range(10)],
+            "group": ["a", "b"] * 5,
+        }
+    )
 
     result = calculate_quality_score(profile_dataset(df))
 

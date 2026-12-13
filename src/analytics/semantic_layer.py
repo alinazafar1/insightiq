@@ -128,7 +128,9 @@ OLIST_MODEL = SemanticModel(
                 "payment_installments": "Number of instalments chosen.",
                 "payment_value": "Amount paid in BRL (includes freight).",
             },
-            notes=("Never join with order_items directly: both have many rows per order, so totals get multiplied (fan-out).",),
+            notes=(
+                "Never join with order_items directly: both have many rows per order, so totals get multiplied (fan-out).",
+            ),
         ),
         "order_reviews": TableInfo(
             name="order_reviews",
@@ -195,9 +197,7 @@ OLIST_MODEL = SemanticModel(
 
 def check_model_against_database(model: SemanticModel, con: duckdb.DuckDBPyConnection) -> list[str]:
     """Return problems: listed tables/columns that do not exist in the database."""
-    rows = con.execute(
-        "SELECT table_name, column_name FROM information_schema.columns"
-    ).fetchall()
+    rows = con.execute("SELECT table_name, column_name FROM information_schema.columns").fetchall()
     actual: dict[str, set[str]] = {}
     for table, column in rows:
         actual.setdefault(table, set()).add(column)

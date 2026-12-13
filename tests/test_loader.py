@@ -14,6 +14,7 @@ from src.ingestion.loader import IngestionError, load_dataset
 
 # ---------- Helpers ----------
 
+
 def make_csv(text: str, encoding: str = "utf-8") -> bytes:
     """Encode CSV text to bytes, like a file read from disk."""
     return text.encode(encoding)
@@ -29,6 +30,7 @@ def make_xlsx(sheets: dict[str, pd.DataFrame]) -> bytes:
 
 
 # ---------- CSV: happy paths ----------
+
 
 def test_load_simple_utf8_csv():
     data = make_csv("id,city,amount\n1,Lahore,10.5\n2,Karachi,20\n")
@@ -92,11 +94,14 @@ def test_same_file_gives_same_hash_and_different_file_does_not():
 
 # ---------- Excel ----------
 
+
 def test_excel_loads_first_sheet_by_default():
-    data = make_xlsx({
-        "Sales": pd.DataFrame({"amount": [1, 2, 3]}),
-        "Customers": pd.DataFrame({"name": ["a"]}),
-    })
+    data = make_xlsx(
+        {
+            "Sales": pd.DataFrame({"amount": [1, 2, 3]}),
+            "Customers": pd.DataFrame({"name": ["a"]}),
+        }
+    )
 
     result = load_dataset(data, "book.xlsx")
 
@@ -106,10 +111,12 @@ def test_excel_loads_first_sheet_by_default():
 
 
 def test_excel_loads_requested_sheet():
-    data = make_xlsx({
-        "Sales": pd.DataFrame({"amount": [1, 2, 3]}),
-        "Customers": pd.DataFrame({"name": ["a"]}),
-    })
+    data = make_xlsx(
+        {
+            "Sales": pd.DataFrame({"amount": [1, 2, 3]}),
+            "Customers": pd.DataFrame({"name": ["a"]}),
+        }
+    )
 
     result = load_dataset(data, "book.xlsx", sheet_name="Customers")
 
@@ -125,6 +132,7 @@ def test_excel_missing_sheet_raises():
 
 
 # ---------- Rejections ----------
+
 
 @pytest.mark.parametrize(
     ("filename", "data", "expected_message"),

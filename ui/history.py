@@ -32,22 +32,21 @@ search_col, filter_col = st.columns([2, 1])
 search = search_col.text_input("Search questions", placeholder="e.g. revenue").strip().lower()
 source = filter_col.segmented_control("Answered by", FILTERS, default="All") or "All"
 
-shown = [
-    e for e in entries
-    if search in e.question.lower() and source in ("All", SOURCE_NAMES.get(e.answered_by))
-]
+shown = [e for e in entries if search in e.question.lower() and source in ("All", SOURCE_NAMES.get(e.answered_by))]
 st.caption(f"Showing {len(shown)} of {len(entries)} saved questions. Click a row to see its SQL.")
 if not shown:
     st.warning("No saved question matches this search.")
     st.stop()
 
-table = pd.DataFrame({
-    "Asked at": [e.asked_at for e in shown],
-    "Question": [e.question for e in shown],
-    "Understood as": [e.understood_as for e in shown],
-    "Answered by": [SOURCE_NAMES.get(e.answered_by, e.answered_by) for e in shown],
-    "Rows": [e.row_count for e in shown],
-})
+table = pd.DataFrame(
+    {
+        "Asked at": [e.asked_at for e in shown],
+        "Question": [e.question for e in shown],
+        "Understood as": [e.understood_as for e in shown],
+        "Answered by": [SOURCE_NAMES.get(e.answered_by, e.answered_by) for e in shown],
+        "Rows": [e.row_count for e in shown],
+    }
+)
 event = st.dataframe(table, hide_index=True, width="stretch", on_select="rerun", selection_mode="single-row")
 
 selected_rows = event.selection.rows

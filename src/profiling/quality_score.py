@@ -75,22 +75,26 @@ def calculate_quality_score(profile: DatasetProfile) -> QualityScore:
 
     components = [
         ScoreComponent(
-            "completeness", WEIGHTS["completeness"],
+            "completeness",
+            WEIGHTS["completeness"],
             100.0 - profile.missing_cells_pct,
             f"{profile.missing_cells:,} of {profile.n_rows * n_cols:,} cells are missing.",
         ),
         ScoreComponent(
-            "uniqueness", WEIGHTS["uniqueness"],
+            "uniqueness",
+            WEIGHTS["uniqueness"],
             100.0 - profile.duplicate_rows_pct,
             f"{profile.duplicate_rows:,} of {profile.n_rows:,} rows are full duplicates.",
         ),
         ScoreComponent(
-            "type_consistency", WEIGHTS["type_consistency"],
+            "type_consistency",
+            WEIGHTS["type_consistency"],
             _percent(consistent_cols, n_cols),
             f"{consistent_cols} of {n_cols} columns are stored with a matching type.",
         ),
         ScoreComponent(
-            "informativeness", WEIGHTS["informativeness"],
+            "informativeness",
+            WEIGHTS["informativeness"],
             _percent(informative_cols, n_cols),
             f"{informative_cols} of {n_cols} columns are neither empty nor constant.",
         ),

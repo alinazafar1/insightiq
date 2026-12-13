@@ -38,8 +38,7 @@ def kpi_queries(year: int | None = None) -> dict[str, str]:
     late = "CAST(o.order_delivered_customer_date AS DATE) > CAST(o.order_estimated_delivery_date AS DATE)"
     return {
         "revenue": (
-            "SELECT ROUND(SUM(i.price), 2) FROM order_items i "
-            f"JOIN orders o ON o.order_id = i.order_id {real_sales}"
+            f"SELECT ROUND(SUM(i.price), 2) FROM order_items i JOIN orders o ON o.order_id = i.order_id {real_sales}"
         ),
         "orders": f"SELECT COUNT(*) FROM orders o {_year_filter(year)}",
         "customers": (
@@ -64,14 +63,23 @@ def kpi_queries(year: int | None = None) -> dict[str, str]:
 
 KPI_INFO = {
     # key: (label, kind, definition)
-    "revenue": ("Revenue", "money",
-                "Sum of item prices (excluding freight); canceled and unavailable orders are excluded."),
+    "revenue": (
+        "Revenue",
+        "money",
+        "Sum of item prices (excluding freight); canceled and unavailable orders are excluded.",
+    ),
     "orders": ("Orders", "count", "All orders placed, in any status."),
     "customers": ("Customers", "count", "Distinct real customers (customer_unique_id) who placed an order."),
-    "average_order_value": ("Average order value", "money",
-                            "Items plus freight per order, averaged over real sales (not canceled or unavailable)."),
-    "late_delivery_pct": ("Late deliveries", "percent",
-                          "Share of delivered orders that arrived after the promised date."),
+    "average_order_value": (
+        "Average order value",
+        "money",
+        "Items plus freight per order, averaged over real sales (not canceled or unavailable).",
+    ),
+    "late_delivery_pct": (
+        "Late deliveries",
+        "percent",
+        "Share of delivered orders that arrived after the promised date.",
+    ),
     "average_review_score": ("Average review score", "score", "Average of 1 to 5 star reviews."),
 }
 

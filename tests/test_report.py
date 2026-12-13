@@ -54,4 +54,3 @@ def test_long_tables_are_cut_and_say_so():
 def test_file_names():
     assert report_file_name(None) == "insightiq_overview_all_years.md"
     assert report_file_name(2018) == "insightiq_overview_2018.md"
-    

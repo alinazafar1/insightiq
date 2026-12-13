@@ -5,15 +5,18 @@ import pytest
 from ui.safe_text import ZERO_WIDTH_SPACE, plain
 
 
-@pytest.mark.parametrize("text, must_not_contain", [
-    ("![x](https://evil.example/a.png)", "!["),     # image that loads from another site
-    ("[click](https://evil.example)", "[click]("),   # clickable link
-    ("**bold**", "**"),                             # formatting
-    ("$x^2$", "$x^2$"),                              # LaTeX
-    ("https://evil.example", "://"),                # bare web address
-    ("www.evil.example", "www."),                   # bare web address without https
-    ("me@evil.example", "me@evil"),                 # e-mail link
-])
+@pytest.mark.parametrize(
+    "text, must_not_contain",
+    [
+        ("![x](https://evil.example/a.png)", "!["),  # image that loads from another site
+        ("[click](https://evil.example)", "[click]("),  # clickable link
+        ("**bold**", "**"),  # formatting
+        ("$x^2$", "$x^2$"),  # LaTeX
+        ("https://evil.example", "://"),  # bare web address
+        ("www.evil.example", "www."),  # bare web address without https
+        ("me@evil.example", "me@evil"),  # e-mail link
+    ],
+)
 def test_untrusted_text_is_neutralised(text, must_not_contain):
     assert must_not_contain not in plain(text)
 

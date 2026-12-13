@@ -69,8 +69,9 @@ kpis, coverage = cached_kpis(year, version)
 if coverage.months_with_orders == 0:
     st.warning(f"There are no orders in {choice}.")
     st.stop()
-st.caption(f"Orders from {coverage.first_month} to {coverage.last_month} "
-           f"({coverage.months_with_orders} months with orders).")
+st.caption(
+    f"Orders from {coverage.first_month} to {coverage.last_month} ({coverage.months_with_orders} months with orders)."
+)
 if year is not None and coverage.months_with_orders < 12:
     st.warning(
         f"{choice} is only partly covered ({coverage.months_with_orders} months with orders), so its totals are "

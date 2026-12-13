@@ -59,20 +59,20 @@ class OpenAICompatibleProvider:
     name: str = "openai_compatible"
 
     def complete(self, system: str, user: str) -> str:
-        body = json.dumps({
-            "model": self.model,
-            "temperature": 0,  # same question -> (nearly) same answer
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-        }).encode("utf-8")
+        body = json.dumps(
+            {
+                "model": self.model,
+                "temperature": 0,  # same question -> (nearly) same answer
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+            }
+        ).encode("utf-8")
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
-        request = urllib.request.Request(
-            f"{self.base_url}/chat/completions", data=body, headers=headers, method="POST"
-        )
+        request = urllib.request.Request(f"{self.base_url}/chat/completions", data=body, headers=headers, method="POST")
         try:
             with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
                 raw = response.read(MAX_REPLY_BYTES + 1)
@@ -103,7 +103,9 @@ def check_settings(
     if provider == "none":
         return LLMStatus(False, "No AI model is configured (INSIGHTIQ_LLM_PROVIDER=none).")
     if provider not in SUPPORTED_PROVIDERS:
-        return LLMStatus(False, f"Unknown INSIGHTIQ_LLM_PROVIDER '{provider}'. Use one of: {', '.join(SUPPORTED_PROVIDERS)}.")
+        return LLMStatus(
+            False, f"Unknown INSIGHTIQ_LLM_PROVIDER '{provider}'. Use one of: {', '.join(SUPPORTED_PROVIDERS)}."
+        )
     if not base_url or not model:
         return LLMStatus(False, "INSIGHTIQ_LLM_BASE_URL and INSIGHTIQ_LLM_MODEL must both be set.")
     url = urlparse(base_url)

@@ -71,7 +71,9 @@ def run_query(
         try:
             df = con.execute(validated.sql).df()
         except duckdb.InterruptException as error:
-            raise QueryExecutionError(f"The query took longer than {timeout_seconds:g} seconds and was stopped.") from error
+            raise QueryExecutionError(
+                f"The query took longer than {timeout_seconds:g} seconds and was stopped."
+            ) from error
         except duckdb.Error as error:
             raise QueryExecutionError(f"The database could not run the query: {error}") from error
         finally:

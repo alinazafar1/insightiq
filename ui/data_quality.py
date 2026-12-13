@@ -19,7 +19,13 @@ def render_score(score: QualityScore) -> None:
     with right:
         cols = st.columns(len(score.components) or 1)
         for col, part in zip(cols, score.components):
-            col.metric(part.name.replace("_", " ").title(), f"{part.score:.1f}", f"weight {part.weight:.0%}", delta_color="off", delta_arrow="off")
+            col.metric(
+                part.name.replace("_", " ").title(),
+                f"{part.score:.1f}",
+                f"weight {part.weight:.0%}",
+                delta_color="off",
+                delta_arrow="off",
+            )
     with st.expander("How is this score calculated?"):
         st.markdown(
             "**score = 0.40 × completeness + 0.20 × uniqueness "
@@ -36,8 +42,20 @@ def render_overview(profile: DatasetProfile) -> None:
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Rows", f"{profile.n_rows:,}")
     c2.metric("Columns", profile.n_cols)
-    c3.metric("Missing cells", f"{profile.missing_cells:,}", f"{profile.missing_cells_pct:.2f}%", delta_color="off", delta_arrow="off")
-    c4.metric("Duplicate rows", f"{profile.duplicate_rows:,}", f"{profile.duplicate_rows_pct:.2f}%", delta_color="off", delta_arrow="off")
+    c3.metric(
+        "Missing cells",
+        f"{profile.missing_cells:,}",
+        f"{profile.missing_cells_pct:.2f}%",
+        delta_color="off",
+        delta_arrow="off",
+    )
+    c4.metric(
+        "Duplicate rows",
+        f"{profile.duplicate_rows:,}",
+        f"{profile.duplicate_rows_pct:.2f}%",
+        delta_color="off",
+        delta_arrow="off",
+    )
 
 
 def render_warnings(found: list[QualityWarning]) -> None:
@@ -62,7 +80,8 @@ def render_column_details(profile: DatasetProfile) -> None:
         st.markdown("**Most frequent values**")
         st.dataframe(
             pd.DataFrame(column.top_values, columns=["value", "count"]),
-            width="stretch", hide_index=True,
+            width="stretch",
+            hide_index=True,
         )
     with right:
         if column.numeric_stats:

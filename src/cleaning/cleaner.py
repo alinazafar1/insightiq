@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 import warnings
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 from pandas.api import types as ptypes
@@ -51,7 +51,7 @@ class LogEntry:
     cells_changed: int
     description: str
     failed_examples: list[str] = field(default_factory=list)
-    applied_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    applied_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 @dataclass
@@ -66,6 +66,7 @@ class CleaningResult:
 
 
 # ---------- Individual operations: (df, step) -> (new_df, log entry) ----------
+
 
 def _require_column(df: pd.DataFrame, column: str | None) -> str:
     if column is None or column not in df.columns:
@@ -86,7 +87,12 @@ def normalize_column_names(df: pd.DataFrame, step: CleaningStep) -> tuple[pd.Dat
     renamed = {old: new for old, new in zip(df.columns, new_names) if old != new}
     out = df.rename(columns=renamed)
     return out, LogEntry(
-        step.operation, None, {"renamed": renamed}, len(df), len(out), 0,
+        step.operation,
+        None,
+        {"renamed": renamed},
+        len(df),
+        len(out),
+        0,
         f"Renamed {len(renamed)} column(s) to snake_case.",
     )
 
@@ -95,7 +101,12 @@ def drop_duplicates(df: pd.DataFrame, step: CleaningStep) -> tuple[pd.DataFrame,
     out = df.drop_duplicates().reset_index(drop=True)
     removed = len(df) - len(out)
     return out, LogEntry(
-        step.operation, None, step.params, len(df), len(out), 0,
+        step.operation,
+        None,
+        step.params,
+        len(df),
+        len(out),
+        0,
         f"Removed {removed:,} fully duplicated row(s); the first copy was kept.",
     )
 
@@ -112,8 +123,13 @@ def _convert(df: pd.DataFrame, step: CleaningStep, converter, label: str) -> tup
     if failed:
         description += f" {failed:,} value(s) could not be converted and are now missing."
     return out, LogEntry(
-        step.operation, column, step.params, len(df), len(out),
-        int(original.notna().sum()) - failed, description,
+        step.operation,
+        column,
+        step.params,
+        len(df),
+        len(out),
+        int(original.notna().sum()) - failed,
+        description,
         failed_examples=[str(v) for v in original[failed_mask].unique()[:EXAMPLE_LIMIT]],
     )
 
@@ -142,7 +158,12 @@ def strip_whitespace(df: pd.DataFrame, step: CleaningStep) -> tuple[pd.DataFrame
     out = df.copy()
     out[column] = stripped
     return out, LogEntry(
-        step.operation, column, step.params, len(df), len(out), changed,
+        step.operation,
+        column,
+        step.params,
+        len(df),
+        len(out),
+        changed,
         f"Removed leading/trailing spaces in {changed:,} value(s) of '{column}'.",
     )
 
@@ -173,7 +194,12 @@ def fill_missing(df: pd.DataFrame, step: CleaningStep) -> tuple[pd.DataFrame, Lo
     out = df.copy()
     out[column] = original.fillna(value)
     return out, LogEntry(
-        step.operation, column, {**step.params, "fill_value": str(value)}, len(df), len(out), missing,
+        step.operation,
+        column,
+        {**step.params, "fill_value": str(value)},
+        len(df),
+        len(out),
+        missing,
         f"Filled {missing:,} missing value(s) in '{column}' with {strategy} ({value}).",
     )
 
@@ -183,7 +209,12 @@ def drop_missing_rows(df: pd.DataFrame, step: CleaningStep) -> tuple[pd.DataFram
     out = df.dropna(subset=[column]).reset_index(drop=True)
     removed = len(df) - len(out)
     return out, LogEntry(
-        step.operation, column, step.params, len(df), len(out), 0,
+        step.operation,
+        column,
+        step.params,
+        len(df),
+        len(out),
+        0,
         f"Removed {removed:,} row(s) where '{column}' was missing.",
     )
 
@@ -201,6 +232,7 @@ OPERATIONS = {
 
 # ---------- Running a plan ----------
 
+
 def apply_steps(df: pd.DataFrame, steps: list[CleaningStep]) -> CleaningResult:
     """Apply steps in order to a COPY of df and log each one."""
     current = df.copy()
@@ -216,6 +248,7 @@ def apply_steps(df: pd.DataFrame, steps: list[CleaningStep]) -> CleaningResult:
 
 # ---------- Suggestions (never applied automatically) ----------
 
+
 def _has_padding(series: pd.Series) -> bool:
     values = series.dropna().astype(str)
     return bool((values != values.str.strip()).any())
@@ -225,25 +258,43 @@ def suggest_steps(df: pd.DataFrame, profile: DatasetProfile) -> list[CleaningSte
     """Propose safe steps based on the profile. The user decides what to apply."""
     steps: list[CleaningStep] = []
     if profile.duplicate_rows:
-        steps.append(CleaningStep(
-            "drop_duplicates", reason=f"{profile.duplicate_rows:,} fully duplicated rows.",
-        ))
+        steps.append(
+            CleaningStep(
+                "drop_duplicates",
+                reason=f"{profile.duplicate_rows:,} fully duplicated rows.",
+            )
+        )
     for col in profile.columns:
         if col.kind == "text" and _has_padding(df[col.name]):
-            steps.append(CleaningStep(
-                "strip_whitespace", col.name, reason="Some values have leading/trailing spaces.",
-            ))
+            steps.append(
+                CleaningStep(
+                    "strip_whitespace",
+                    col.name,
+                    reason="Some values have leading/trailing spaces.",
+                )
+            )
         if col.stored_as_text and col.semantic_type == "datetime":
-            steps.append(CleaningStep(
-                "convert_datetime", col.name, reason="Dates are stored as text.",
-            ))
+            steps.append(
+                CleaningStep(
+                    "convert_datetime",
+                    col.name,
+                    reason="Dates are stored as text.",
+                )
+            )
         elif col.stored_as_text and col.semantic_type == "numeric":
-            steps.append(CleaningStep(
-                "convert_numeric", col.name, reason="Numbers are stored as text.",
-            ))
+            steps.append(
+                CleaningStep(
+                    "convert_numeric",
+                    col.name,
+                    reason="Numbers are stored as text.",
+                )
+            )
     if any(_snake_case(c) != c for c in df.columns):
         # Last, so earlier steps can still refer to the original column names.
-        steps.append(CleaningStep(
-            "normalize_column_names", reason="Column names are not in snake_case.",
-        ))
+        steps.append(
+            CleaningStep(
+                "normalize_column_names",
+                reason="Column names are not in snake_case.",
+            )
+        )
     return steps

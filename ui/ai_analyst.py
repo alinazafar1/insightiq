@@ -63,18 +63,19 @@ def remember(question: str, plan: SqlPlan, result: QueryResult, source: str) -> 
     history = st.session_state.setdefault("analysis_history", [])
     if history and history[0]["question"] == question:
         return  # the page re-ran (e.g. a button click); not a new question
-    history.insert(0, {
-        "time": datetime.now().strftime("%H:%M:%S"),
-        "question": question,
-        "understood_as": plan.title,
-        "answered_by": source,
-        "rows": len(result.df),
-        "sql": result.sql,
-    })
+    history.insert(
+        0,
+        {
+            "time": datetime.now().strftime("%H:%M:%S"),
+            "question": question,
+            "understood_as": plan.title,
+            "answered_by": source,
+            "rows": len(result.df),
+            "sql": result.sql,
+        },
+    )
     del history[HISTORY_LIMIT:]
     save_entry(question, plan.title, source, len(result.df), result.sql)
-
-
 
 
 INSIGHT_ICONS = {"trend": "📈", "ranking": "🏆", "distribution": "📊"}
@@ -122,7 +123,9 @@ def render_answer(plan: SqlPlan, result: QueryResult, source: str) -> None:
 
 def render_custom_sql() -> None:
     with st.expander("Advanced: write your own SQL (read-only, checked before it runs)"):
-        sql = st.text_area("SQL", placeholder="SELECT order_status, COUNT(*) AS orders FROM orders GROUP BY 1", height=120)
+        sql = st.text_area(
+            "SQL", placeholder="SELECT order_status, COUNT(*) AS orders FROM orders GROUP BY 1", height=120
+        )
         if st.button("Run SQL") and sql.strip():
             try:
                 result = run_query(sql)

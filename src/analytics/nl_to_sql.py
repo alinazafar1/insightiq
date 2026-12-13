@@ -13,13 +13,40 @@ If no intent matches, we say so honestly instead of guessing.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
-BRAZIL_STATES = frozenset({
-    "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA",
-    "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO",
-})
+BRAZIL_STATES = frozenset(
+    {
+        "AC",
+        "AL",
+        "AM",
+        "AP",
+        "BA",
+        "CE",
+        "DF",
+        "ES",
+        "GO",
+        "MA",
+        "MG",
+        "MS",
+        "MT",
+        "PA",
+        "PB",
+        "PE",
+        "PI",
+        "PR",
+        "RJ",
+        "RN",
+        "RO",
+        "RR",
+        "RS",
+        "SC",
+        "SE",
+        "SP",
+        "TO",
+    }
+)
 DATA_YEARS = frozenset({2016, 2017, 2018})
 DEFAULT_TOP_N = 10
 MAX_TOP_N = 50
@@ -78,6 +105,7 @@ class NoMatch:
 
 # ---------- Reading parameters from the question ----------
 
+
 def extract_params(question: str) -> Params:
     text = question.lower()
     top_n = DEFAULT_TOP_N
@@ -112,6 +140,7 @@ def _period(p: Params, column: str) -> str:
 
 
 # ---------- SQL templates (each respects the grain of its tables) ----------
+
 
 def _orders_over_time(p: Params) -> str:
     return (
@@ -175,9 +204,7 @@ def _orders_by_state(p: Params) -> str:
 
 def _payment_types(p: Params) -> str:
     # Payments only: never joined with order_items (both have many rows per order).
-    year_filter = (
-        f"WHERE pay.order_id IN (SELECT o.order_id FROM orders o {_order_filters(p)})" if p.year else ""
-    )
+    year_filter = f"WHERE pay.order_id IN (SELECT o.order_id FROM orders o {_order_filters(p)})" if p.year else ""
     return (
         "SELECT pay.payment_type, COUNT(DISTINCT pay.order_id) AS orders, "
         "ROUND(SUM(pay.payment_value), 2) AS amount_paid "
@@ -186,9 +213,7 @@ def _payment_types(p: Params) -> str:
 
 
 def _review_scores(p: Params) -> str:
-    year_filter = (
-        f"WHERE r.order_id IN (SELECT o.order_id FROM orders o {_order_filters(p)})" if p.year else ""
-    )
+    year_filter = f"WHERE r.order_id IN (SELECT o.order_id FROM orders o {_order_filters(p)})" if p.year else ""
     return (
         "SELECT r.review_score, COUNT(*) AS reviews, "
         "ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS pct_of_reviews "
@@ -252,76 +277,117 @@ def _repeat_customers(p: Params) -> str:
 
 INTENTS: tuple[Intent, ...] = (
     Intent(
-        "revenue_over_time", "Revenue over time", (r"revenue|sales|gmv|turnover", TIME_WORDS), _revenue_over_time,
+        "revenue_over_time",
+        "Revenue over time",
+        (r"revenue|sales|gmv|turnover", TIME_WORDS),
+        _revenue_over_time,
         "Adds up item prices for each period, using the order's purchase date.",
         (REVENUE_ASSUMPTION, "The first and last months of the dataset are incomplete."),
         chart=lambda p: ChartHint("line", "period", "revenue"),
     ),
     Intent(
-        "orders_over_time", "Orders over time", (r"\border", TIME_WORDS), _orders_over_time,
+        "orders_over_time",
+        "Orders over time",
+        (r"\border", TIME_WORDS),
+        _orders_over_time,
         "Counts orders per period by purchase date (all statuses).",
         ("The first and last months of the dataset are incomplete.",),
         chart=lambda p: ChartHint("line", "period", "orders"),
     ),
     Intent(
-        "orders_by_status", "Orders by status", (r"status",), _orders_by_status,
+        "orders_by_status",
+        "Orders by status",
+        (r"status",),
+        _orders_by_status,
         "Counts orders in each status and its share of all orders.",
-        optional=(r"\border",), chart=lambda p: ChartHint("bar", "order_status", "orders"),
+        optional=(r"\border",),
+        chart=lambda p: ChartHint("bar", "order_status", "orders"),
     ),
     Intent(
-        "top_categories", "Top product categories by revenue", (r"categor",), _top_categories,
+        "top_categories",
+        "Top product categories by revenue",
+        (r"categor",),
+        _top_categories,
         "Adds up item prices per product category (English name where available).",
         (REVENUE_ASSUMPTION, "Products with no category are shown as 'unknown'."),
-        optional=(r"revenue|sales|top|best|sell",), chart=lambda p: ChartHint("bar", "category", "revenue"),
+        optional=(r"revenue|sales|top|best|sell",),
+        chart=lambda p: ChartHint("bar", "category", "revenue"),
     ),
     Intent(
-        "top_sellers", "Top sellers by revenue", (r"seller|vendor|merchant", r"revenue|sales|top|best|biggest|earn"),
-        _top_sellers, "Adds up item prices per seller.", (REVENUE_ASSUMPTION,),
-        chart=lambda p: ChartHint("bar", "seller_id", "revenue"), 
+        "top_sellers",
+        "Top sellers by revenue",
+        (r"seller|vendor|merchant", r"revenue|sales|top|best|biggest|earn"),
+        _top_sellers,
+        "Adds up item prices per seller.",
+        (REVENUE_ASSUMPTION,),
+        chart=lambda p: ChartHint("bar", "seller_id", "revenue"),
     ),
     Intent(
-        "customers_by_state", "Customers by state", (r"customer|buyer|client|people", r"\bstates?\b|\bregions?\b|\bwhere\b"),
+        "customers_by_state",
+        "Customers by state",
+        (r"customer|buyer|client|people", r"\bstates?\b|\bregions?\b|\bwhere\b"),
         _customers_by_state,
         "Counts distinct real customers (customer_unique_id) per state.",
         ("A customer who ordered from two states is counted in both.",),
         chart=lambda p: ChartHint("bar", "state", "customers"),
     ),
     Intent(
-        "orders_by_state", "Orders by state", (r"\border", r"\bstates?\b|\bregions?\b|\bwhere\b"), _orders_by_state,
+        "orders_by_state",
+        "Orders by state",
+        (r"\border", r"\bstates?\b|\bregions?\b|\bwhere\b"),
+        _orders_by_state,
         "Counts orders by the customer's state.",
         chart=lambda p: ChartHint("bar", "state", "orders"),
     ),
     Intent(
-        "payment_types", "Payment methods", (r"payment|\bpay\b|\bpaid\b|boleto|credit card|voucher",), _payment_types,
+        "payment_types",
+        "Payment methods",
+        (r"payment|\bpay\b|\bpaid\b|boleto|credit card|voucher",),
+        _payment_types,
         "Counts orders and amount paid per payment method, from the payments table only.",
         ("An order paid with two methods is counted under both.", "Amount paid includes freight."),
         chart=lambda p: ChartHint("bar", "payment_type", "amount_paid"),
     ),
     Intent(
-        "review_scores", "Review score distribution", (r"review|rating|score|satisf|stars?",), _review_scores,
+        "review_scores",
+        "Review score distribution",
+        (r"review|rating|score|satisf|stars?",),
+        _review_scores,
         "Counts reviews for each score from 1 (worst) to 5 (best).",
         chart=lambda p: ChartHint("bar", "review_score", "reviews"),
     ),
     Intent(
-        "late_deliveries", "Late deliveries", (r"\blate\b|delay|on[- ]time",), _late_deliveries,
+        "late_deliveries",
+        "Late deliveries",
+        (r"\blate\b|delay|on[- ]time",),
+        _late_deliveries,
         "Compares the delivery date with the promised date for every delivered order.",
         ("Late = delivered on a later calendar day than estimated.", "Orders not yet delivered are excluded."),
     ),
     Intent(
-        "delivery_time", "Delivery time", (r"deliver", r"time|days|long|fast|quick|speed|average"), _delivery_time,
+        "delivery_time",
+        "Delivery time",
+        (r"deliver", r"time|days|long|fast|quick|speed|average"),
+        _delivery_time,
         "Days from purchase to delivery, for delivered orders only.",
         ("Orders not yet delivered are excluded.",),
         optional=(r"\bstates?\b",),
-        chart=lambda p: ChartHint("bar", "state", "avg_delivery_days") if p.by_state and not p.state else ChartHint("table"),
+        chart=lambda p: (
+            ChartHint("bar", "state", "avg_delivery_days") if p.by_state and not p.state else ChartHint("table")
+        ),
     ),
     Intent(
-        "average_order_value", "Average order value",
-        (r"average order value|\baov\b|basket|average (?:order|purchase|spend)|ticket",), _average_order_value,
+        "average_order_value",
+        "Average order value",
+        (r"average order value|\baov\b|basket|average (?:order|purchase|spend)|ticket",),
+        _average_order_value,
         "Totals each order first (items + freight), then averages over orders, so payments cannot double-count.",
         ("Canceled and unavailable orders are excluded.",),
     ),
     Intent(
-        "repeat_customers", "Repeat customers", (r"repeat|returning|loyal|more than one order|come back|again",),
+        "repeat_customers",
+        "Repeat customers",
+        (r"repeat|returning|loyal|more than one order|come back|again",),
         _repeat_customers,
         "Counts real customers (customer_unique_id) with more than one order.",
     ),

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import config
@@ -19,12 +19,10 @@ from src.cleaning.cleaner import CleaningResult, CleaningStep
 from src.ingestion.loader import DatasetMetadata
 
 
-def build_cleaning_record(
-    metadata: DatasetMetadata, steps: list[CleaningStep], result: CleaningResult
-) -> dict:
+def build_cleaning_record(metadata: DatasetMetadata, steps: list[CleaningStep], result: CleaningResult) -> dict:
     """Everything needed to explain and repeat this cleaning run."""
     return {
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(UTC).isoformat(),
         "source": {
             "filename": metadata.filename,
             "sha256": metadata.sha256,
