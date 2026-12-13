@@ -28,7 +28,8 @@ PREVIEW_ROWS: int = 10
 
 # ----- Analytics database (Day 3) -----
 OLIST_RAW_DIR = RAW_DATA_DIR / "olist"
-ANALYTICS_DB_PATH = PROCESSED_DATA_DIR / "olist.duckdb"
+# INSIGHTIQ_DB_PATH can point the app at another database file, e.g. the demo one.
+ANALYTICS_DB_PATH = PROJECT_ROOT / os.getenv("INSIGHTIQ_DB_PATH", "data/processed/olist.duckdb")
 
 
 # ----- SQL safety limits (Day 3) -----

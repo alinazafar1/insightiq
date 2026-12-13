@@ -14,11 +14,16 @@ from pathlib import Path
 import pandas as pd
 
 import config
+from src.analytics.demo_data import is_demo_database
 from src.analytics.insights import generate_insights
 from src.analytics.kpis import calculate_kpis, dashboard_plans, data_coverage, format_kpi
 from src.analytics.query_runner import run_query
 
 MAX_TABLE_ROWS = 24  # enough for every month in the data; longer tables are cut and say so
+REAL_SOURCE = "Olist Brazilian E-Commerce public dataset (Kaggle, CC BY-NC-SA 4.0)."
+DEMO_SOURCE = (
+    "SYNTHETIC demo data in the shape of the Olist dataset. The numbers are made up, not real business results."
+)
 MARKDOWN_SPECIALS = "\\`*_[]<>|#"
 
 
@@ -64,7 +69,7 @@ def build_overview_report(
         f"# InsightIQ Overview report: {period}",
         "",
         f"Created: {created:%Y-%m-%d %H:%M}  ",
-        "Source: Olist Brazilian E-Commerce public dataset (Kaggle, CC BY-NC-SA 4.0).",
+        f"Source: {DEMO_SOURCE if is_demo_database(db_path) else REAL_SOURCE}",
         "",
     ]
     if coverage.months_with_orders == 0:
