@@ -24,6 +24,21 @@ behind every number.
 4. **Predictive Analytics:** see the revenue forecast compared with a simple baseline, and the late-delivery risk model with its limits.
 5. **Data Workspace → Data Quality → Data Cleaning:** upload any small CSV and walk through profiling and cleaning.
 
+## 📸 Screenshots
+
+*From the live demo (synthetic demo data).*
+
+| Overview dashboard | AI Analyst: question to chart and findings |
+|---|---|
+| ![Overview dashboard](docs/screenshots/1_overview.png) | ![AI Analyst answer](docs/screenshots/2_ai_analyst.png) |
+| **Unsafe SQL is blocked by the validator** | **Revenue forecast compared with a baseline** |
+| ![DELETE blocked by the validator](docs/screenshots/3_sql_blocked.png) | ![Revenue forecast](docs/screenshots/4_forecast.png) |
+| **Late-delivery risk, explained with its limits** | **Data quality report for an uploaded file** |
+| ![Late-delivery risk model](docs/screenshots/5_late_delivery.png) | ![Data quality report](docs/screenshots/6_data_quality.png) |
+
+Want to try the Data Quality and Cleaning pages? Upload `data/sample/messy_customers.csv`
+(a small made-up file with missing values, duplicates and mixed types).
+
 ## ✅ What works today
 
 - **Data Workspace, Quality and Cleaning:** upload CSV or Excel, profile it, see quality issues, clean it with a logged, reversible plan, and export the result.

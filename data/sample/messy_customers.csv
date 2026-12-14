@@ -1,0 +1,249 @@
+customer_id,city,age,email,order_amount,order_date,subscribed
+1001,lahore ,57,user1@example.com,18877.78,2026-09-01,No
+1002,KARACHI,59,user2@example.com,9646.85,2026-09-04,No
+1003,KARACHI,18,user3@example.com,17415.45,2026-02-05,N
+1004,Karachi,26,,4584.4,2026-03-28,yes
+1005,Islamabad,38,user5@example.com,4493.2,2026-04-13,Yes
+1006,Lahore,41,user6@example.com,1770.22,2026-10-19,yes
+1007,Karachi,22,user7@example.com,14080.19,2026-08-23,Yes
+1008,lahore ,34,user8@example.com,8383.73,2026-07-12,Yes
+1009,lahore ,46,user9@example.com,19110.69,2026-04-27,yes
+1010,Islamabad,50,user10@example.com,9525.57,2026-06-28,Yes
+1011,KARACHI,45,user11@example.com,7571.2,2026-05-23,Yes
+1012,Karachi,37,user12@example.com,12722.71,2026-05-16,Yes
+1013,Multan,unknown,user13@example.com,5128.06,2026-05-15,N
+1014,Multan,27,user14@example.com,16132.46,2026-04-05,No
+1015,lahore ,58,,3410.28,2026-05-05,No
+1016,Karachi,51,user16@example.com,6695.19,2026-08-13,Yes
+1017,Islamabad,42,user17@example.com,10236.79,2026-02-16,yes
+1018,lahore ,22,user18@example.com,15312.96,2026-11-09,yes
+1019,Islamabad,67,user19@example.com,3983.66,2026-08-18,yes
+1020,Multan,60,user20@example.com,13125.02,2026-06-09,yes
+1021,KARACHI,65,user21@example.com,17463.27,2026-06-11,No
+1022,Multan,51,user22@example.com,17150.17,2026-02-24,N
+1023,Multan,unknown,user23@example.com,13478.35,2026-10-18,yes
+1024,Multan,64,user24@example.com,12669.4,2026-11-06,Yes
+1025,KARACHI,48,user25@example.com,2661.16,2026-08-07,Yes
+1026,Islamabad,44,user26@example.com,1903.55,2026-06-01,N
+1027,Islamabad,35,user27@example.com,11171.24,2026-09-20,Yes
+1028,lahore ,36,user28@example.com,6217.24,2026-03-14,yes
+1029,Lahore,47,user29@example.com,9802.11,2026-03-20,yes
+1030,KARACHI,70,user30@example.com,18371.28,2026-06-21,N
+1031,Karachi,45,user31@example.com,9851.71,2026-07-28,yes
+1032,Karachi,65,user32@example.com,6723.47,2026-08-10,N
+1033,Karachi,19,user33@example.com,5287.26,,N
+1034,Islamabad,18,user34@example.com,18737.44,2026-04-16,No
+1035,Lahore,64,user35@example.com,9755.31,2026-10-24,Yes
+1036,lahore ,66,user36@example.com,7054.37,2026-09-01,yes
+1037,Multan,unknown,user37@example.com,-999,2026-11-04,No
+1038,lahore ,18,user38@example.com,11725.01,2026-11-21,N
+1039,Lahore,48,user39@example.com,18028.49,2026-02-10,N
+1040,Islamabad,55,user40@example.com,6563.54,2026-09-16,No
+1041,Lahore,unknown,user41@example.com,14786.37,2026-02-26,Yes
+1042,Lahore,39,user42@example.com,14174.34,,No
+1043,KARACHI,57,user43@example.com,6203.61,2026-03-06,No
+1044,Lahore,44,,11332.47,2026-02-09,Yes
+1045,lahore ,65,user45@example.com,8917.57,2026-10-16,yes
+1046,Islamabad,59,user46@example.com,6247.12,2026-11-17,No
+1047,Karachi,34,user47@example.com,15136.28,2026-03-26,yes
+1048,Lahore,47,user48@example.com,13272.77,2026-11-02,Yes
+1049,KARACHI,unknown,user49@example.com,9521.39,2026-02-26,Yes
+1050,Lahore,52,,19064.81,2026-04-24,Yes
+1051,Islamabad,60,user51@example.com,12683.55,2026-04-10,yes
+1052,Islamabad,68,user52@example.com,7487.09,2026-11-14,Yes
+1053,Karachi,unknown,user53@example.com,1733.99,,No
+1054,Islamabad,30,user54@example.com,13394.32,2026-07-16,N
+1055,lahore ,38,user55@example.com,13240.55,2026-07-28,No
+1056,Lahore,53,,15132.17,2026-01-16,yes
+1057,Multan,66,user57@example.com,923.98,2026-03-04,yes
+1058,Karachi,36,user58@example.com,3682.96,2026-01-19,Yes
+1059,Lahore,57,user59@example.com,13770.24,2026-06-10,N
+1060,lahore ,28,user60@example.com,1356.46,2026-05-01,Yes
+1061,Lahore,46,user61@example.com,16793.0,2026-10-12,Yes
+1062,Lahore,33,,13814.42,2026-08-13,Yes
+1063,Multan,34,user63@example.com,17564.15,2026-04-06,N
+1064,Lahore,30,user64@example.com,15920.58,2026-03-20,No
+1065,Karachi,57,user65@example.com,8752.02,2026-09-21,Yes
+1066,lahore ,66,user66@example.com,19993.8,2026-03-10,Yes
+1067,Lahore,67,user67@example.com,3031.36,2026-04-23,N
+1068,Lahore,54,user68@example.com,5351.14,2026-05-12,Yes
+1069,Lahore,44,user69@example.com,501.47,2026-03-19,N
+1070,Karachi,27,user70@example.com,5720.05,2026-07-18,yes
+1071,Multan,22,user71@example.com,13679.98,2026-02-18,Yes
+1072,Karachi,19,,7464.39,2026-10-01,N
+1073,Lahore,26,user73@example.com,3684.26,2026-03-24,yes
+1074,Islamabad,unknown,user74@example.com,9201.2,2026-07-04,yes
+1075,lahore ,46,user75@example.com,9107.78,2026-03-18,N
+1076,KARACHI,56,,8679.42,2026-01-02,No
+1077,Islamabad,48,user77@example.com,5902.37,2026-09-17,No
+1078,lahore ,41,user78@example.com,13431.19,2026-01-20,N
+1079,Multan,40,user79@example.com,7940.67,2026-07-04,yes
+1080,Multan,30,user80@example.com,10908.42,2026-04-13,Yes
+1081,Multan,24,user81@example.com,16358.62,,Yes
+1082,KARACHI,57,user82@example.com,11140.27,2026-08-26,Yes
+1083,Islamabad,52,user83@example.com,12074.34,2026-09-07,yes
+1084,Lahore,22,,11817.73,2026-07-10,yes
+1085,Multan,63,,13563.85,2026-06-23,No
+1086,Lahore,48,,7168.19,2026-07-13,N
+1087,Islamabad,42,user87@example.com,4540.06,2026-06-13,Yes
+1088,Islamabad,62,user88@example.com,5355.76,2026-05-10,Yes
+1089,Multan,28,user89@example.com,4880.65,2026-10-21,N
+1090,KARACHI,44,user90@example.com,18142.3,2026-05-03,yes
+1091,Karachi,29,,11470.22,2026-03-14,yes
+1092,KARACHI,56,user92@example.com,14714.01,2026-08-05,Yes
+1093,lahore ,38,user93@example.com,18570.91,2026-10-27,Yes
+1094,lahore ,18,user94@example.com,7046.85,2026-02-19,yes
+1095,Lahore,70,user95@example.com,19159.57,2026-02-12,Yes
+1096,lahore ,30,user96@example.com,17872.46,2026-02-08,N
+1097,Islamabad,42,,7801.02,2026-08-13,Yes
+1098,lahore ,49,,19981.64,2026-04-11,No
+1099,Lahore,36,user99@example.com,2227.8,2026-07-11,N
+1100,KARACHI,21,user100@example.com,13490.82,2026-05-04,N
+1101,Lahore,45,user101@example.com,18711.29,2026-06-05,Yes
+1102,KARACHI,70,user102@example.com,-999,2026-08-13,Yes
+1103,Multan,21,user103@example.com,737.85,2026-05-20,N
+1104,Multan,50,,15679.58,2026-10-22,Yes
+1105,Lahore,31,user105@example.com,16343.24,2026-07-13,No
+1106,lahore ,39,user106@example.com,16767.05,2026-06-07,N
+1107,lahore ,30,user107@example.com,546.55,2026-03-25,Yes
+1108,KARACHI,22,,3416.77,2026-08-11,N
+1109,Karachi,26,user109@example.com,18782.52,,N
+1110,Multan,23,user110@example.com,7015.77,2026-05-17,Yes
+1111,lahore ,36,,6419.99,2026-09-19,No
+1112,Multan,54,user112@example.com,14763.26,2026-08-22,Yes
+1113,KARACHI,18,user113@example.com,10331.18,2026-05-02,No
+1114,Lahore,20,user114@example.com,11376.29,2026-02-21,yes
+1115,Karachi,54,user115@example.com,12087.25,2026-07-10,Yes
+1116,KARACHI,59,,12575.71,2026-09-10,yes
+1117,Lahore,44,user117@example.com,574.69,2026-10-15,Yes
+1118,Karachi,65,,7796.36,2026-05-16,Yes
+1119,Islamabad,34,user119@example.com,8077.93,2026-04-23,N
+1120,Lahore,unknown,user120@example.com,14924.74,2026-01-15,N
+1121,KARACHI,61,,8545.67,2026-08-20,No
+1122,Multan,52,user122@example.com,12038.13,,N
+1123,lahore ,37,user123@example.com,1852.49,2026-05-04,yes
+1124,lahore ,34,user124@example.com,-999,2026-09-22,N
+1125,Karachi,42,user125@example.com,6635.23,2026-08-03,yes
+1126,Multan,23,user126@example.com,8196.36,2026-08-06,N
+1127,KARACHI,54,user127@example.com,5722.8,2026-09-07,No
+1128,Islamabad,60,user128@example.com,16800.63,2026-02-07,N
+1129,Lahore,40,user129@example.com,12992.3,2026-02-23,yes
+1130,Karachi,24,user130@example.com,15237.97,2026-09-13,yes
+1131,Islamabad,64,,17708.3,2026-05-23,N
+1132,Lahore,44,,1267.9,2026-09-14,N
+1133,KARACHI,44,user133@example.com,11516.97,2026-02-22,yes
+1134,Lahore,41,user134@example.com,15489.81,2026-09-04,N
+1135,Karachi,45,user135@example.com,19472.39,2026-04-17,N
+1136,Lahore,60,user136@example.com,16312.33,2026-03-10,N
+1137,Multan,37,user137@example.com,12892.98,2026-03-24,yes
+1138,Multan,47,user138@example.com,2417.67,2026-08-23,Yes
+1139,Multan,46,user139@example.com,2249.83,2026-10-15,No
+1140,Multan,69,,5411.62,2026-01-18,Yes
+1141,Islamabad,31,user141@example.com,12962.27,2026-09-20,yes
+1142,Multan,21,user142@example.com,8585.6,2026-03-10,No
+1143,lahore ,66,,6592.66,2026-11-10,N
+1144,lahore ,39,user144@example.com,12480.33,2026-03-19,Yes
+1145,Multan,52,user145@example.com,1341.86,2026-08-04,No
+1146,Multan,28,user146@example.com,16667.86,2026-07-14,No
+1147,lahore ,59,user147@example.com,5099.58,2026-09-12,yes
+1148,Lahore,32,user148@example.com,15273.59,2026-11-24,yes
+1149,lahore ,51,user149@example.com,782.29,2026-02-06,N
+1150,lahore ,69,user150@example.com,983.56,2026-10-20,No
+1151,Islamabad,19,user151@example.com,1788.39,2026-02-18,Yes
+1152,Karachi,29,user152@example.com,1630.44,2026-07-13,Yes
+1153,lahore ,42,user153@example.com,9294.46,2026-01-09,No
+1154,Multan,62,user154@example.com,18384.39,2026-07-27,N
+1155,KARACHI,64,user155@example.com,14463.13,2026-01-07,No
+1156,KARACHI,41,user156@example.com,16400.91,2026-03-01,No
+1157,Lahore,63,user157@example.com,14168.48,2026-06-24,N
+1158,KARACHI,27,,12235.38,2026-08-09,N
+1159,lahore ,unknown,user159@example.com,8167.67,2026-01-08,yes
+1160,Lahore,24,,4782.68,2026-10-11,Yes
+1161,Multan,64,user161@example.com,17202.78,2026-05-21,Yes
+1162,lahore ,51,user162@example.com,13790.15,2026-08-17,No
+1163,Karachi,46,user163@example.com,9265.57,2026-11-17,yes
+1164,lahore ,unknown,user164@example.com,6190.56,2026-06-21,Yes
+1165,Lahore,39,user165@example.com,6837.74,2026-08-11,N
+1166,Islamabad,62,user166@example.com,6535.32,2026-09-17,Yes
+1167,Karachi,unknown,user167@example.com,4328.46,2026-07-04,Yes
+1168,Karachi,46,user168@example.com,7621.6,2026-10-04,Yes
+1169,Lahore,46,user169@example.com,2621.0,2026-01-03,yes
+1170,Islamabad,58,user170@example.com,1167.45,2026-03-23,N
+1171,Lahore,unknown,user171@example.com,7626.97,2026-10-03,N
+1172,lahore ,35,user172@example.com,12738.72,2026-07-28,yes
+1173,Lahore,26,user173@example.com,9425.53,2026-03-14,N
+1174,lahore ,38,user174@example.com,18268.11,2026-02-10,Yes
+1175,Lahore,30,user175@example.com,10237.15,2026-09-01,yes
+1176,Karachi,24,user176@example.com,17016.72,,N
+1177,Islamabad,20,user177@example.com,18464.0,2026-06-26,No
+1178,Karachi,41,,15300.57,2026-05-04,Yes
+1179,Islamabad,58,user179@example.com,11897.3,2026-06-26,yes
+1180,Lahore,44,user180@example.com,8130.33,2026-08-27,yes
+1181,lahore ,48,user181@example.com,14763.16,2026-09-07,Yes
+1182,Islamabad,36,,9423.13,2026-02-08,yes
+1183,lahore ,unknown,user183@example.com,15015.35,2026-06-17,yes
+1184,Lahore,38,user184@example.com,15916.72,2026-03-22,No
+1185,Karachi,32,user185@example.com,5120.64,2026-11-19,yes
+1186,Karachi,64,user186@example.com,2817.93,2026-10-16,N
+1187,Lahore,58,user187@example.com,4140.86,2026-09-21,yes
+1188,Karachi,54,user188@example.com,779.91,,No
+1189,Karachi,59,user189@example.com,17113.06,2026-06-05,N
+1190,Islamabad,53,user190@example.com,12407.7,2026-08-06,Yes
+1191,Islamabad,30,user191@example.com,16622.47,2026-11-12,Yes
+1192,Islamabad,57,,5981.36,2026-08-26,Yes
+1193,Lahore,48,user193@example.com,13507.88,2026-08-18,N
+1194,Islamabad,unknown,,13414.06,2026-11-06,N
+1195,KARACHI,unknown,user195@example.com,7974.31,2026-04-19,Yes
+1196,lahore ,36,user196@example.com,17081.63,2026-08-16,N
+1197,Lahore,unknown,user197@example.com,14355.73,2026-03-03,N
+1198,KARACHI,59,user198@example.com,17269.27,2026-08-23,No
+1199,Lahore,25,user199@example.com,8813.53,2026-02-25,yes
+1200,lahore ,68,user200@example.com,12930.75,2026-04-06,N
+1201,Lahore,60,user201@example.com,11956.21,,No
+1202,Multan,30,user202@example.com,6322.91,2026-04-15,Yes
+1203,Lahore,54,user203@example.com,6908.48,2026-06-14,yes
+1204,Lahore,25,user204@example.com,5080.14,2026-04-10,N
+1205,lahore ,34,user205@example.com,1347.77,2026-02-04,yes
+1206,Multan,67,user206@example.com,6686.18,2026-01-14,N
+1207,Lahore,42,,10748.12,2026-02-26,Yes
+1208,Islamabad,38,user208@example.com,14537.35,2026-06-18,yes
+1209,Islamabad,23,user209@example.com,9342.05,2026-08-04,Yes
+1210,Karachi,33,,13010.6,2026-07-17,N
+1211,Lahore,51,user211@example.com,1074.11,2026-07-14,N
+1212,Islamabad,39,user212@example.com,10110.07,2026-08-16,Yes
+1213,Multan,35,user213@example.com,11187.24,2026-07-02,N
+1214,Karachi,21,,16818.44,2026-04-12,Yes
+1215,KARACHI,67,user215@example.com,18933.04,2026-11-16,No
+1216,Multan,46,user216@example.com,17777.31,2026-08-11,yes
+1217,Lahore,56,,13285.71,2026-11-17,yes
+1218,lahore ,41,user218@example.com,7930.18,2026-10-09,N
+1219,Karachi,unknown,user219@example.com,18384.22,2026-01-04,N
+1220,Karachi,66,user220@example.com,14581.96,2026-04-12,N
+1221,Islamabad,unknown,,19028.21,2026-07-11,yes
+1222,lahore ,49,user222@example.com,18609.29,,yes
+1223,KARACHI,32,user223@example.com,6308.39,2026-10-11,N
+1224,KARACHI,66,user224@example.com,9053.62,2026-11-20,Yes
+1225,Multan,unknown,user225@example.com,3559.43,,yes
+1226,Multan,62,user226@example.com,17364.1,2026-07-22,Yes
+1227,Islamabad,62,user227@example.com,4081.74,2026-11-11,No
+1228,Multan,57,user228@example.com,16729.29,2026-10-13,N
+1229,Multan,38,user229@example.com,6052.53,2026-10-18,No
+1230,Lahore,34,user230@example.com,2530.47,2026-11-20,yes
+1231,Islamabad,26,user231@example.com,12229.46,2026-11-19,Yes
+1232,Islamabad,51,user232@example.com,14341.11,2026-02-12,No
+1233,Multan,unknown,user233@example.com,8048.17,2026-02-07,N
+1234,KARACHI,62,user234@example.com,-999,2026-04-19,No
+1235,Islamabad,55,user235@example.com,2634.42,2026-08-20,N
+1236,Lahore,19,user236@example.com,5698.89,2026-07-25,N
+1237,Islamabad,28,user237@example.com,9859.09,2026-04-11,N
+1238,Multan,66,user238@example.com,18891.61,2026-01-07,N
+1239,Lahore,26,user239@example.com,8524.88,2026-05-13,Yes
+1240,Islamabad,22,,3348.71,2026-08-14,N
+1011,KARACHI,45,user11@example.com,7571.2,2026-05-23,Yes
+1012,Karachi,37,user12@example.com,12722.71,2026-05-16,Yes
+1013,Multan,unknown,user13@example.com,5128.06,2026-05-15,N
+1014,Multan,27,user14@example.com,16132.46,2026-04-05,No
+1015,lahore ,58,,3410.28,2026-05-05,No
+1016,Karachi,51,user16@example.com,6695.19,2026-08-13,Yes
+1017,Islamabad,42,user17@example.com,10236.79,2026-02-16,yes
+1018,lahore ,22,user18@example.com,15312.96,2026-11-09,yes
