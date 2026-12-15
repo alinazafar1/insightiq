@@ -1,10 +1,12 @@
-# InsightIQ — Autonomous AI Data Analyst & BI Platform
+# InsightIQ – AI Data Analyst with Validated SQL
 
 [![CI](https://github.com/alinazafar1/insightiq/actions/workflows/ci.yml/badge.svg)](https://github.com/alinazafar1/insightiq/actions/workflows/ci.yml)
 
 ### Live demo: **[insightiq-demo.streamlit.app](https://insightiq-demo.streamlit.app/)**
 
 ### Demo video (2 min): **[Watch on Google Drive](https://drive.google.com/file/d/1tf0MloICKiVSPt3DdV3sHbIVHV-n9FXF/view?usp=sharing)**
+
+*The free host puts the app to sleep when nobody uses it; the first load can take about 30 seconds.*
 
 > **Status: 7-day MVP build complete.** This is a portfolio project, not a production system
 > (see **Known limitations**). This README describes only what actually works.
@@ -40,6 +42,27 @@ behind every number.
 
 Want to try the Data Quality and Cleaning pages? Upload `data/sample/messy_customers.csv`
 (a small made-up file with missing values, duplicates and mixed types).
+
+## What the real data showed
+
+*From running InsightIQ locally on the real Olist dataset (Sep 2016 to Oct 2018).
+The live demo uses synthetic data, so its numbers are different.*
+
+- **Size:** 99,441 orders from 96,096 customers; revenue 13,494,400.74;
+  average order value 160.24.
+- **Delivery and satisfaction:** 6.8% of delivered orders arrived after the
+  promised date; the average review score was 4.09 / 5.
+- **Forecasting:** in backtests, the simple baseline "next month = last month" had an average error of 11.9%; the best other model (Holt damped trend) had 14.6%. With 20 complete months, the simple method wins, so the app shows it.
+- **Late-delivery risk:** tested on the newest 19,236 orders (May 2018 to Aug 2018), the 10% of orders
+  the model rated riskiest were late 12.2% of the time, against 3.5% overall
+  (3.5x). ROC-AUC 0.760. Always guessing "on time" would be 96.5%
+  accurate and useless, which is why accuracy is not the measure used.
+
+**What I would recommend from this:**
+
+1. Check the riskiest 10% of new orders before shipping and tell those customers early, instead of checking every order.
+2. Collect more months of history before trusting a more complex revenue forecast.
+3. Report 2016 and 2018 as partial years; they are not full-year totals.
 
 ## What works today
 
