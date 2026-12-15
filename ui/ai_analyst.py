@@ -44,8 +44,8 @@ def cached_answer(question: str, ai_settings: str, _provider: LLMProvider | None
 
 
 SOURCE_LABELS = {
-    "rules": "📏 Answered by: built-in rules (hand-written, tested SQL)",
-    "llm": "🤖 Answered by: AI model (SQL checked by the validator)",
+    "rules": "Answered by: built-in rules (hand-written, tested SQL)",
+    "llm": "Answered by: AI model (SQL checked by the validator)",
 }
 
 
@@ -80,7 +80,7 @@ def remember(question: str, plan: SqlPlan, result: QueryResult, source: str) -> 
     save_entry(question, plan.title, source, len(result.df), result.sql, db_path=history_db_path())
 
 
-INSIGHT_ICONS = {"trend": "📈", "ranking": "🏆", "distribution": "📊"}
+INSIGHT_ICONS = {"trend": "•", "ranking": "•", "distribution": "•"}
 
 
 def render_insights(insights: list[Insight]) -> None:
@@ -92,7 +92,7 @@ def render_insights(insights: list[Insight]) -> None:
             for insight in findings:
                 st.markdown(f"{INSIGHT_ICONS.get(insight.kind, '•')} {plain(insight.text)}")
     for caution in cautions:
-        st.warning(plain(caution.text), icon="⚠️")
+        st.warning(plain(caution.text), icon=":material/warning:")
 
 
 def render_answer(plan: SqlPlan, result: QueryResult, source: str) -> None:
@@ -141,16 +141,16 @@ def render_custom_sql() -> None:
                     st.warning(f"Only the first {len(result.df):,} rows are shown (row limit).")
 
 
-st.title("🤖 AI Analyst")
+st.title("AI Analyst")
 st.caption(
     "Ask a business question about the Olist e-commerce data. Answers come from checked, "
     "read-only SQL, and every assumption is shown. Works without an API key."
 )
 provider, ai_status = get_provider()
 if ai_status.enabled:
-    st.caption(f"🤖 AI model on: {ai_status.reason} Used only for questions the built-in rules can't answer.")
+    st.caption(f"AI model on: {ai_status.reason} Used only for questions the built-in rules can't answer.")
 else:
-    st.caption("📏 AI model off: built-in rules only. To add one, see .env.example.")
+    st.caption("AI model off: built-in rules only. To add one, see .env.example.")
 
 if not config.ANALYTICS_DB_PATH.is_file():
     st.warning("The analytics database has not been built yet. Run this once in the terminal:")
@@ -178,7 +178,7 @@ if question.strip():
             # The year comes from the question, so this works for rule and AI answers alike.
             note = partial_year_note(extract_params(question).year)
             if note:
-                st.warning(note, icon="⚠️")
+                st.warning(note, icon=":material/warning:")
             render_answer(plan, result, answer.source)
             remember(question, plan, result, answer.source)
 

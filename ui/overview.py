@@ -47,12 +47,12 @@ def render_chart(plan: SqlPlan, db_version: float) -> None:
         st.plotly_chart(figure, width="stretch")
         cautions = [i.text for i in generate_insights(plan, df) if i.kind == "caution"]
         for caution in cautions:
-            st.caption(f"⚠️ {plain(caution)}")
+            st.caption(f"Note: {plain(caution)}")
 
 
-st.title("📊 Overview")
+st.title("Overview")
 st.caption(
-    "Headline numbers and main charts for the Olist marketplace. Hover over ❓ to see exactly what each "
+    "Headline numbers and main charts for the Olist marketplace. Hover over the ? icons to see exactly what each "
     "number counts. Every figure comes from the same checked SQL as the AI Analyst."
 )
 
@@ -76,7 +76,7 @@ if year is not None and coverage.months_with_orders < 12:
     st.warning(
         f"{choice} is only partly covered ({coverage.months_with_orders} months with orders), so its totals are "
         "not a full year. Compare it with other years with care.",
-        icon="⚠️",
+        icon=":material/warning:",
     )
 
 render_kpis(kpis)
@@ -91,7 +91,7 @@ with left:
 with right:
     render_chart(plans[2], version)
 
-st.page_link("ui/ai_analyst.py", label="Ask a follow-up question on the AI Analyst page", icon="🤖")
+st.page_link("ui/ai_analyst.py", label="Ask a follow-up question on the AI Analyst page", icon=":material/query_stats:")
 
 st.divider()
 st.download_button(
@@ -99,7 +99,7 @@ st.download_button(
     data=lambda: build_overview_report(year),  # built only when the button is clicked
     file_name=report_file_name(year),
     mime="text/markdown",
-    icon="⬇️",
+    icon=":material/download:",
     on_click="ignore",
     help="A Markdown file with the KPIs and their definitions, the chart data and the SQL behind every number.",
 )

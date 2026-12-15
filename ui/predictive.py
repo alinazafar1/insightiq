@@ -32,7 +32,7 @@ def money(value: float) -> str:
 
 def render_limits(notes: tuple[str, ...]) -> None:
     """All limits in one box, so they are read together and do not drown the results."""
-    st.warning("**Limits of this result**\n\n" + "\n".join(f"- {note}" for note in notes), icon="⚠️")
+    st.warning("**Limits of this result**\n\n" + "\n".join(f"- {note}" for note in notes), icon=":material/warning:")
 
 
 def render_forecast(db_version: float) -> None:
@@ -119,7 +119,7 @@ def render_late_delivery(db_version: float) -> None:
     )
 
 
-st.title("🔮 Predictive Analytics")
+st.title("Predictive Analytics")
 st.caption(
     "Forecasts and risk scores learned from past orders. Each model is tested on data it has not seen "
     "and compared with a simple baseline; its limits are listed with the results."
@@ -131,7 +131,7 @@ if not config.ANALYTICS_DB_PATH.is_file():
     st.stop()
 
 version = config.ANALYTICS_DB_PATH.stat().st_mtime
-forecast_tab, late_tab = st.tabs(["📈 Revenue forecast", "🚚 Late-delivery risk"])
+forecast_tab, late_tab = st.tabs(["Revenue forecast", "Late-delivery risk"])
 with forecast_tab:
     render_forecast(version)
 with late_tab:

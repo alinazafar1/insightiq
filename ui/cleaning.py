@@ -92,7 +92,7 @@ def render_before_after(before_df: pd.DataFrame, result, before_score: float) ->
     cleaned_tab.dataframe(result.df.head(), width="stretch")
 
 
-st.title("🧹 Data Cleaning")
+st.title("Data Cleaning")
 dataset: LoadedDataset | None = st.session_state.get("dataset")
 if dataset is None:
     st.info("No dataset loaded yet. Upload a file on the **Data Workspace** page first.")

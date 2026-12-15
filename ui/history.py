@@ -17,7 +17,7 @@ from ui.safe_text import plain
 SOURCE_NAMES = {"rules": "Built-in rules", "llm": "AI model"}
 FILTERS = ["All", *SOURCE_NAMES.values()]
 
-st.title("🕘 Analysis History")
+st.title("Analysis History")
 st.caption(
     f"The last {MAX_ENTRIES} questions answered on the AI Analyst page. "
     + (
@@ -30,7 +30,7 @@ st.caption(
 entries = load_history(db_path=history_db_path())
 if not entries:
     st.info("No questions yet. Ask one on the AI Analyst page and it will appear here.")
-    st.page_link("ui/ai_analyst.py", label="Go to the AI Analyst page", icon="🤖")
+    st.page_link("ui/ai_analyst.py", label="Go to the AI Analyst page", icon=":material/query_stats:")
     st.stop()
 
 search_col, filter_col = st.columns([2, 1])
@@ -61,7 +61,7 @@ if selected_rows:
         st.markdown(f"**Question:** {plain(entry.question)}")
         st.caption(f"Asked at {entry.asked_at} · Understood as: {plain(entry.understood_as)}")
         st.code(entry.sql, language="sql")
-        if st.button("Run this SQL again on the current data", icon="🔁"):
+        if st.button("Run this SQL again on the current data", icon=":material/replay:"):
             try:
                 result = run_query(entry.sql)  # validated again: the saved file could have been changed
             except (UnsafeQueryError, QueryExecutionError) as problem:

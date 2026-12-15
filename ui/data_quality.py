@@ -9,7 +9,7 @@ from src.profiling.quality_checks import QualityWarning, warnings_to_frame
 from src.profiling.quality_score import QualityScore
 from ui.shared import analyse, dataset_key
 
-SEVERITY_ICONS = {"high": "🔴 high", "medium": "🟠 medium", "low": "🟡 low"}
+SEVERITY_ICONS = {"high": "High", "medium": "Medium", "low": "Low"}
 
 
 def render_score(score: QualityScore) -> None:
@@ -92,7 +92,7 @@ def render_column_details(profile: DatasetProfile) -> None:
             st.markdown(f"**Meaning:** {column.semantic_type}  ·  **Role:** {column.role}")
 
 
-st.title("🩺 Data Quality")
+st.title("Data Quality")
 dataset: LoadedDataset | None = st.session_state.get("dataset")
 if dataset is None:
     st.info("No dataset loaded yet. Upload a file on the **Data Workspace** page first.")

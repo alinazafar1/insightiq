@@ -46,7 +46,7 @@ def render_metadata(dataset: LoadedDataset) -> None:
     st.dataframe(columns_df, width="stretch", hide_index=True)
 
 
-st.title("📁 Data Workspace")
+st.title("Data Workspace")
 uploaded = st.file_uploader(
     f"Upload a CSV or Excel file (max {config.MAX_UPLOAD_MB} MB)",
     type=["csv", "xlsx"],
