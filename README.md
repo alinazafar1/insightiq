@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/alinazafar1/insightiq/actions/workflows/ci.yml/badge.svg)](https://github.com/alinazafar1/insightiq/actions/workflows/ci.yml)
 
-### 🔴 Live demo: **[insightiq-demo.streamlit.app](https://insightiq-demo.streamlit.app/)**
+### Live demo: **[insightiq-demo.streamlit.app](https://insightiq-demo.streamlit.app/)**
+
+### Demo video (2 min): **[Watch on Google Drive](https://drive.google.com/file/d/1tf0MloICKiVSPt3DdV3sHbIVHV-n9FXF/view?usp=sharing)**
 
 > **Status: 7-day MVP build complete.** This is a portfolio project, not a production system
 > (see **Known limitations**). This README describes only what actually works.
@@ -16,7 +18,7 @@ cleans uploaded files with your approval, answers business questions in plain
 English using **validated, read-only SQL**, and shows the query and the data
 behind every number.
 
-## 🧪 Try it in 2 minutes (live demo)
+## Try it in 2 minutes (live demo)
 
 1. **Overview:** switch between years; 2016 and 2018 are flagged as only partly covered.
 2. **AI Analyst:** ask `How many orders are in each status?` (answered by built-in rules), then `How many sellers are in each state?` (answered by the AI model). Open **"SQL that ran"** under each answer.
@@ -24,7 +26,7 @@ behind every number.
 4. **Predictive Analytics:** see the revenue forecast compared with a simple baseline, and the late-delivery risk model with its limits.
 5. **Data Workspace → Data Quality → Data Cleaning:** upload any small CSV and walk through profiling and cleaning.
 
-## 📸 Screenshots
+## Screenshots
 
 *From the live demo (synthetic demo data).*
 
@@ -39,7 +41,7 @@ behind every number.
 Want to try the Data Quality and Cleaning pages? Upload `data/sample/messy_customers.csv`
 (a small made-up file with missing values, duplicates and mixed types).
 
-## ✅ What works today
+## What works today
 
 - **Data Workspace, Quality and Cleaning:** upload CSV or Excel, profile it, see quality issues, clean it with a logged, reversible plan, and export the result.
 - **Analytics database:** the Olist e-commerce CSVs are loaded into a local, read-only DuckDB file.
@@ -53,7 +55,7 @@ Want to try the Data Quality and Cleaning pages? Upload `data/sample/messy_custo
 - **Tests:** 293 automated tests (`pytest`), including attack cases for the SQL validator, a fake AI model that returns broken and hostile replies, hand-checked KPI values, ML tests on data with a known answer, smoke tests that open every page, and checks that visitors on the public demo cannot see each other's history.
 - **Code style:** checked with `ruff` (linting and formatting).
 
-## 🛡️ Safety design (defense in depth)
+## Safety design (defense in depth)
 
 - **SQL validator:** one `SELECT` only, allow-listed tables, columns and functions; anything else is refused before it reaches the database.
 - **Read-only database** with locked settings, no file or network access from SQL, a timeout, a memory limit and a row limit.
@@ -63,13 +65,13 @@ Want to try the Data Quality and Cleaning pages? Upload `data/sample/messy_custo
 - **No invented numbers presented as real:** demo data is labelled as synthetic in the app and in downloaded reports.
 - **Private by default on a shared server:** with `INSIGHTIQ_PUBLIC_DEMO=true`, each visitor's history is kept in a separate file with a random name, so nobody can see or delete anyone else's questions.
 
-## 🧰 Tech stack
+## Tech stack
 
 Python 3.12 (the live demo runs on 3.13) · pandas · NumPy · DuckDB · SQLite · SQLGlot ·
 Streamlit · Plotly · scikit-learn · statsmodels · python-dotenv · pytest · ruff ·
 Streamlit Community Cloud
 
-## 🚀 Run it locally (Windows)
+## Run it locally (Windows)
 
 ```bash
 git clone https://github.com/alinazafar1/insightiq.git
@@ -95,7 +97,7 @@ To look at the demo data while you also have the real database, build it with
 `python -m src.analytics.demo_data` and start the app with the setting
 `INSIGHTIQ_DB_PATH=data/processed/demo_olist.duckdb`.
 
-## ☁️ Deploy your own copy (Streamlit Community Cloud, free)
+## Deploy your own copy (Streamlit Community Cloud, free)
 
 1. Fork this repository, then on [share.streamlit.io](https://share.streamlit.io) choose **Create app** → your fork → branch `main` → main file `app.py`.
 2. Under **Advanced settings → Secrets**, add (all optional except the first line):
@@ -110,7 +112,7 @@ INSIGHTIQ_LLM_API_KEY = "your-own-key"
 
 3. Deploy. The demo database is built on the first start. Without the AI lines, the app answers with the built-in rules only.
 
-## 📁 Project structure
+## Project structure
 
 ```text
 insightiq/
@@ -129,7 +131,7 @@ insightiq/
 └── data/               # raw/ and processed/ are NOT committed
 ```
 
-## 🧭 Design principles
+## Design principles
 
 - **UI and logic are separate:** `src/` has no Streamlit code, so the UI can be replaced.
 - **One source of truth:** the dashboard, the report and the AI Analyst use the same checked SQL.
@@ -137,7 +139,7 @@ insightiq/
 - **Raw data is never modified:** cleaning always creates a new copy.
 - **No invented numbers:** every result comes from the actual data, "no data" is never shown as 0, and synthetic data is always labelled.
 
-## 📊 Dataset
+## Dataset
 
 The real dataset is the **Brazilian E-Commerce Public Dataset by Olist**,
 available on [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
@@ -148,7 +150,7 @@ The **demo data** (`src/analytics/demo_data.py`) is generated by code: it copies
 shape of the Olist tables and rough patterns (monthly volume, states, categories,
 late deliveries), but every row is made up. Its numbers are not real business results.
 
-## ⚠️ Known limitations
+## Known limitations
 
 - The live demo shows synthetic data; its numbers are close to the real data's shape, not its values.
 - The built-in rules understand 13 question types only; anything else needs the optional AI model or gets an honest "can't answer".
