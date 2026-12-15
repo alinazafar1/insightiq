@@ -6,6 +6,8 @@
 
 ### Demo video (2 min): **[Watch on Google Drive](https://drive.google.com/file/d/1tf0MloICKiVSPt3DdV3sHbIVHV-n9FXF/view?usp=sharing)**
 
+### Project overview: **[6-slide PDF](docs/InsightIQ_overview.pdf)**
+
 *The free host puts the app to sleep when nobody uses it; the first load can take about 30 seconds.*
 
 > **Status: 7-day MVP build complete.** This is a portfolio project, not a production system
